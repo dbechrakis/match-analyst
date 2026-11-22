@@ -39,6 +39,33 @@ services:
       start_period: 120s
       retries: 5
 
+  app:
+    build:
+      context: ..
+      dockerfile: dev/Dockerfile.dev
+    image: match-analyst-dev:local
+    working_dir: /workspace
+    command:
+      - python
+      - -m
+      - streamlit
+      - run
+      - app/main.py
+      - --server.address=0.0.0.0
+      - --server.port=8501
+    volumes:
+      - ..:/workspace
+    environment:
+      LLM_BASE_URL: http://llm:8081/v1
+      PYTHONPATH: /workspace
+    ports:
+      - "127.0.0.1:8501:8501"
+    depends_on:
+      llm:
+        condition: service_healthy
+    profiles:
+      - tools
+
   dev:
     build:
       context: ..
