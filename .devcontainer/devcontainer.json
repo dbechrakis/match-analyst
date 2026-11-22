@@ -1,0 +1,20 @@
+{
+  "name": "match-analyst",
+  "dockerComposeFile": ["../dev/compose.dev.yaml"],
+  "service": "dev",
+  "runServices": ["dev", "llm"],
+  "workspaceFolder": "/workspace",
+  "remoteUser": "app",
+  "shutdownAction": "stopCompose",
+  "forwardPorts": [8501],
+  "customizations": {
+    "vscode": {
+      "extensions": ["ms-python.python", "charliermarsh.ruff"],
+      "settings": {
+        "python.defaultInterpreterPath": "/usr/local/bin/python",
+        "python.testing.pytestEnabled": true,
+        "python.testing.pytestArgs": ["-q"]
+      }
+    }
+  }
+}
