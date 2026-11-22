@@ -1,9 +1,11 @@
+import re
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
 PROCESSED = Path("data/processed")
+ESCAPED = re.compile(r"\\u([0-9a-fA-F]{4})")
 PITCH_LENGTH = 105.0
 PITCH_WIDTH = 68.0
 GOAL_WIDTH = 7.32
@@ -14,16 +16,28 @@ def load_events():
     return pd.read_parquet(PROCESSED / "events.parquet")
 
 
+def decode_escapes(text):
+    """Wyscout stores some names with JSON escapes as literal text (e.g. 'L. San\\u00e9').
+    Turn them into real characters ('L. Sané'); other text is left unchanged."""
+    return ESCAPED.sub(lambda m: chr(int(m.group(1), 16)), text)
+
+
 def load_matches():
-    return pd.read_parquet(PROCESSED / "matches.parquet")
+    df = pd.read_parquet(PROCESSED / "matches.parquet")
+    df["label"] = df["label"].map(decode_escapes)
+    return df
 
 
 def load_teams():
-    return pd.read_parquet(PROCESSED / "teams.parquet")
+    df = pd.read_parquet(PROCESSED / "teams.parquet")
+    df["name"] = df["name"].map(decode_escapes)
+    return df
 
 
 def load_players():
-    return pd.read_parquet(PROCESSED / "players.parquet")
+    df = pd.read_parquet(PROCESSED / "players.parquet")
+    df["short_name"] = df["short_name"].map(decode_escapes)
+    return df
 
 
 def shot_features(x, y):
