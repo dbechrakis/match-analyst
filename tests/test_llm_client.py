@@ -65,6 +65,12 @@ def test_config_defaults_to_local():
     assert cfg.provider == "local" and cfg.base_url == "http://llm:8081/v1" and cfg.api_key == ""
 
 
+def test_empty_env_values_fall_back_to_defaults_and_groq_ignores_the_local_url():
+    assert load_config({"LLM_MODEL": "", "LLM_BASE_URL": ""}).model == "qwen3-4b-instruct-2507"
+    env = {"LLM_PROVIDER": "groq", "GROQ_API_KEY": "k", "LLM_MODEL": "m", "LLM_BASE_URL": "http://llm:8081/v1"}
+    assert load_config(env).base_url == "https://api.groq.com/openai/v1"
+
+
 def test_config_groq_requires_key_and_model():
     with pytest.raises(LLMError, match="GROQ_API_KEY"):
         load_config({"LLM_PROVIDER": "groq"})
