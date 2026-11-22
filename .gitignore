@@ -4,3 +4,15 @@ data/raw/
 .env
 __pycache__/
 *.part
+
+.pytest_cache/
+.ruff_cache/
+.coverage
+
+.pytest_cache/
+.ruff_cache/
+.coverage
+
+.pytest_cache/
+.ruff_cache/
+.coverage
