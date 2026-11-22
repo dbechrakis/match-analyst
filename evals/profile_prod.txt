@@ -1,0 +1,21 @@
+Profile of the production stack, CPU only (i5-13420H, 15.6 GB RAM, no GPU)
+Date: 2026-11-22 20:03 | model: Qwen3-4B-Instruct-2507 Q4_K_M | ctx 8192 | prompt cache off
+
+Idle (docker stats, before the requests):
+match-analyst-nginx-1: CPU 0.00%, memory 11.48MiB / 128MiB
+match-analyst-app-1: CPU 0.87%, memory 542.5MiB / 1.465GiB
+match-analyst-llm-1: CPU 0.01%, memory 2.973GiB / 6GiB
+match-analyst-dev-app-1: CPU 1.41%, memory 151.4MiB / 7.573GiB
+
+Requests (full report, same prompt twice, cache off). TTFT = prompt processing time:
+
+Run PromptTokens TimeToFirstTokenS PromptTokPerS GeneratedTokens GenTokPerS TotalS
+--- ------------ ----------------- ------------- --------------- ---------- ------
+  1          481              13,4          36,0             255        7,0   50,5
+  2          481               9,9          48,4             255        7,6   43,5
+
+Peak during the requests (docker stats samples):
+  match-analyst-nginx-1: peak CPU 0%, peak memory 11 MiB (29 samples)
+  match-analyst-app-1: peak CPU 52%, peak memory 554 MiB (29 samples)
+  match-analyst-llm-1: peak CPU 605%, peak memory 3505 MiB (29 samples)
+  match-analyst-dev-app-1: peak CPU 2%, peak memory 152 MiB (29 samples)
