@@ -40,6 +40,12 @@ def test_player_not_in_facts_is_flagged_but_player_in_facts_is_not():
     assert result.bad_names == ["Griezmann"]
 
 
+def test_possession_is_flagged_because_the_data_only_has_pass_share():
+    result = check_grounding("France dominated Possession with 64%.", FACTS)
+    assert result.bad_terms == ["possession"] and not result.ok
+    assert check_grounding("France had a pass share of 64%.", FACTS).ok
+
+
 def test_short_surnames_are_ignored_and_surname_helper_works():
     assert "Pe" not in ROSTER
     assert surname("O. Giroud") == "Giroud" and surname("") == ""

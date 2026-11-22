@@ -14,3 +14,8 @@ Timings are from the first real runs on the CPU-only laptop.
 - Best-chance question: top two chances are both shown as xG 0.30 (Stancu minute 3, Giroud minute 56).
   The model answered Giroud and called it "the highest xG value". Numbers grounded, conclusion unsupported.
 - Report ignores the second French goal and does not mention Romania's penalty (not in the shot data by design).
+
+## Caught by the grounding check (after the possession rule was added)
+- Second run of the full report: all numbers and players grounded, but the last sentence again says
+  "possession". Result: grounding FAILED, unsupported terms ['possession']. This is the check working as intended.
+  time to first piece 2.0 s, total 31.2 s.
