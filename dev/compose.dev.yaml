@@ -38,3 +38,16 @@ services:
       timeout: 5s
       start_period: 120s
       retries: 5
+
+  dev:
+    build:
+      context: ..
+      dockerfile: dev/Dockerfile.dev
+    image: match-analyst-dev:local
+    working_dir: /workspace
+    volumes:
+      - ..:/workspace
+    environment:
+      LLM_BASE_URL: http://llm:8081/v1
+    profiles:
+      - tools
