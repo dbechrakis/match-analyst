@@ -1,0 +1,63 @@
+import pandas as pd
+
+from core.match_stats import facts_to_text, match_facts
+
+MATCH = pd.Series({
+    "competition": "European_Championship",
+    "date_utc": "2016-06-10 19:00:00",
+    "home_team_id": 1, "away_team_id": 2, "home_score": 2, "away_score": 1,
+})
+TEAMS = {1: "Home FC", 2: "Away FC"}
+PLAYERS = {11: "A. Striker", 12: "B. Winger", 21: "C. Forward"}
+
+
+def _shots():
+    return pd.DataFrame({
+        "team_id": [1, 1, 1, 2],
+        "player_id": [11, 11, 12, 21],
+        "minute": [12.4, 57.0, 70.2, 30.9],
+        "xg": [0.50, 0.25, 0.05, 0.10],
+        "is_goal": [1, 0, 0, 0],
+        "accurate": [True, True, False, False],
+    })
+
+
+def _events():
+    # 3 home passes (2 accurate), 1 away pass (accurate), plus a non-pass event
+    return pd.DataFrame({
+        "team_id": [1, 1, 1, 2, 2],
+        "event_id": [8, 8, 8, 8, 1],
+        "accurate": [True, True, False, True, False],
+    })
+
+
+def test_match_facts_counts_and_score():
+    f = match_facts(MATCH, _shots(), _events(), TEAMS, PLAYERS)
+    assert (f["home"]["score"], f["away"]["score"]) == (2, 1)
+    assert f["home"]["shots"] == 3 and f["home"]["on_target"] == 2
+    assert f["home"]["xg"] == 0.80 and f["away"]["xg"] == 0.10
+    assert f["home"]["passes"] == 3 and f["home"]["pass_accuracy"] == 67
+    assert f["home"]["pass_share"] == 75 and f["away"]["pass_share"] == 25
+    assert f["competition"] == "European Championship"
+    assert f["date"] == "2016-06-10"
+
+
+def test_top_chances_and_shooters_are_sorted_by_xg():
+    f = match_facts(MATCH, _shots(), _events(), TEAMS, PLAYERS)
+    assert [c["xg"] for c in f["top_chances"]] == [0.50, 0.25, 0.10]
+    assert f["top_chances"][0]["player"] == "A. Striker" and f["top_chances"][0]["goal"] is True
+    assert f["home"]["top_shooters"][0] == {"player": "A. Striker", "shots": 2, "xg": 0.75, "goals": 1}
+
+
+def test_unknown_player_and_no_passes_do_not_crash():
+    f = match_facts(MATCH, _shots(), _events().iloc[0:0], TEAMS, {})
+    assert f["home"]["pass_share"] == 0 and f["home"]["pass_accuracy"] == 0
+    assert f["top_chances"][0]["player"] == "Unknown"
+
+
+def test_facts_text_contains_the_numbers_and_the_penalty_note():
+    text = facts_to_text(match_facts(MATCH, _shots(), _events(), TEAMS, PLAYERS))
+    assert "final score 2-1" in text
+    assert "Home FC: 3 shots (2 on target), xG 0.80" in text
+    assert "minute 12, Home FC, A. Striker, xG 0.50, goal" in text
+    assert "penalties" in text
