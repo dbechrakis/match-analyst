@@ -25,15 +25,15 @@ def load_config(env=None):
     if provider == "local":
         return LLMConfig(
             "local",
-            env.get("LLM_BASE_URL", "http://llm:8081/v1"),
-            env.get("LLM_MODEL", "qwen3-4b-instruct-2507"),
+            env.get("LLM_BASE_URL") or "http://llm:8081/v1",
+            env.get("LLM_MODEL") or "qwen3-4b-instruct-2507",
             "",
         )
     if provider == "groq":
         key, model = env.get("GROQ_API_KEY", ""), env.get("LLM_MODEL", "")
         if not key or not model:
             raise LLMError("Groq needs GROQ_API_KEY and LLM_MODEL in the environment.")
-        return LLMConfig("groq", env.get("LLM_BASE_URL", GROQ_URL), model, key)
+        return LLMConfig("groq", env.get("GROQ_BASE_URL") or GROQ_URL, model, key)
     raise LLMError(f"Unknown LLM_PROVIDER '{provider}'. Use 'local' or 'groq'.")
 
 
