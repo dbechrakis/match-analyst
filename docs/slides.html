@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AI Match Analyst: Presentation (ITC 6226)</title>
+<style>
+@page { size: 1280px 720px; margin: 0; }
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body { font-family: "Segoe UI", Arial, sans-serif; color: #1d2733; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.slide { width: 1280px; height: 720px; padding: 44px 64px 40px; page-break-after: always; break-after: page; overflow: hidden; position: relative; background: #fff; }
+.slide:last-child { page-break-after: auto; break-after: auto; }
+h1 { font-size: 40px; margin: 0 0 6px; color: #17375e; }
+h2 { font-size: 34px; margin: 0 0 20px; color: #17375e; padding-bottom: 10px; border-bottom: 3px solid #4a7ab5; }
+h3 { font-size: 22px; margin: 0 0 8px; color: #2b5d8a; }
+p, li { font-size: 22px; line-height: 1.38; margin: 0 0 8px; }
+ul { margin: 0; padding-left: 26px; }
+.num { position: absolute; right: 40px; bottom: 22px; font-size: 16px; color: #8a97a6; }
+.foot { position: absolute; left: 64px; bottom: 22px; font-size: 14px; color: #6b7886; max-width: 1000px; }
+.cols { display: flex; gap: 36px; }
+.col { flex: 1; }
+.title { background: #17375e; color: #fff; display: flex; flex-direction: column; justify-content: center; }
+.title h1 { color: #fff; font-size: 58px; line-height: 1.1; }
+.title .sub { font-size: 26px; color: #c8d8ec; margin-top: 18px; }
+.title .who { font-size: 20px; color: #9fb6d3; margin-top: 56px; line-height: 1.5; }
+.rule { border-left: 6px solid #4a7ab5; background: #eef3f9; padding: 12px 20px; margin: 14px 0; font-size: 22px; }
+table { border-collapse: collapse; width: 100%; font-size: 20px; }
+th, td { border: 1px solid #c3cfdd; padding: 7px 12px; text-align: left; }
+th { background: #e6eef7; }
+.big { font-size: 46px; font-weight: 700; color: #17375e; line-height: 1; }
+.stat { text-align: center; flex: 1; background: #eef3f9; border-radius: 10px; padding: 16px 8px; }
+.stat span { display: block; font-size: 17px; color: #4b5a6b; margin-top: 8px; }
+.stats { display: flex; gap: 16px; margin: 14px 0; }
+.ok { color: #2e7d32; font-weight: 700; }
+.bad { color: #c62828; font-weight: 700; }
+img { display: block; }
+.shot { border: 1px solid #c3cfdd; border-radius: 6px; width: 100%; }
+.cap { font-size: 15px; color: #5b6978; margin-top: 4px; text-align: center; }
+code { font-family: Consolas, monospace; font-size: 0.9em; background: #eef1f5; padding: 1px 5px; border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<!-- 1 -->
+<section class="slide title">
+<h1>AI Match Analyst</h1>
+<div class="sub">Grounded tactical reports from open football data, with a human approving every export</div>
+<div class="who">ITC 6226 AI Applications Development, Final Project<br>
+Dimitris Bechrakis · MSc in Data Science, The American College of Greece · December 2026</div>
+</section>
+
+<!-- 2 -->
+<section class="slide">
+<h2>1. The problem and the objectives</h2>
+<p>Analysts and scouts write a report after every match. It is slow, and a general chatbot invents numbers.</p>
+<div class="rule"><b>Use case:</b> pick any of 1,941 matches, see a shot map and an xG timeline, get a draft report, ask questions, and approve the text before it leaves the app.</div>
+<h3>Objectives</h3>
+<ul>
+<li><b>Code computes every number.</b> The language model only explains them.</li>
+<li><b>Runs on a CPU-only laptop</b> with an open local model: by default no data leaves the machine.</li>
+<li><b>Unsupported claims are flagged</b> and a named human stays in the loop.</li>
+<li><b>Reproducible and scanned builds</b> in Docker.</li>
+</ul>
+<p style="margin-top:14px;color:#4b5a6b;font-size:19px">Out of scope: result predictions, betting, fine-tuning.</p>
+<div class="num">2</div>
+</section>
+
+<!-- 3 -->
+<section class="slide">
+<h2>2. Architecture: three containers, one public entry</h2>
+<div class="cols">
+<div style="flex:2.3"><img src="figures/architecture.png" style="width:100%;border:1px solid #c3cfdd;border-radius:6px"></div>
+<div class="col" style="flex:1">
+<ul style="font-size:19px">
+<li><b>nginx</b> is the only published port (127.0.0.1:8080): rate limits, security headers.</li>
+<li><b>app</b>: Streamlit UI, validation, prompt builder, grounding check.</li>
+<li><b>core/</b> is pure Python, no LLM, covered by 45 tests.</li>
+<li><b>llm</b>: llama.cpp with the hash-pinned model. Groq is an optional provider.</li>
+</ul>
+</div>
+</div>
+<div class="num">3</div>
+</section>
+
+<!-- 4 -->
+<section class="slide">
+<h2>3. Data and models</h2>
+<div class="cols">
+<div class="col">
+<h3>Dataset</h3>
+<ul style="font-size:20px">
+<li>Wyscout soccer match event dataset, figshare 4415000 <b>v5</b>, <b>CC BY 4.0</b> [1, 2]</li>
+<li>1,941 matches, 3.25 M events, 43,078 shots (top-5 leagues 2017/18, World Cup 2018, Euro 2016)</li>
+<li>Checksummed download, 11 columns kept, continuous minute, 33 MB Parquet</li>
+<li>Penalties excluded from xG and stated as a limit</li>
+</ul>
+<h3 style="margin-top:14px">xG model (ours)</h3>
+<ul style="font-size:20px">
+<li>Logistic regression on shot distance and angle only</li>
+<li>Split 80/20 <b>by match</b>; saved model trained on train only</li>
+</ul>
+</div>
+<div class="col">
+<h3>Language model</h3>
+<ul style="font-size:20px">
+<li><b>Qwen3-4B-Instruct-2507</b>, Apache 2.0 [4]</li>
+<li>GGUF Q4_K_M, 2.5 GB, SHA-256 pinned:<br><code>3605803b…4c67e597</code></li>
+<li>4.0 B parameters, 36 layers, context 8,192 used</li>
+<li><b>Why:</b> short instruction-bound writing in English and Greek, fits a 15.6 GB laptop (3.5 GiB peak), permissive licence</li>
+<li>Served by llama.cpp, same OpenAI-style client for local and Groq</li>
+</ul>
+</div>
+</div>
+<div class="foot">[1] Pappalardo et al. (2019), Scientific Data 6:236. [2] figshare v5, doi 10.6084/m9.figshare.c.4415000.v5. [4] Qwen Team (2025), arXiv:2505.09388.</div>
+<div class="num">4</div>
+</section>
+
+<!-- 5 -->
+<section class="slide">
+<h2>4. Evaluation: what works and what does not</h2>
+<h3>xG model, 8,692 held-out shots</h3>
+<div class="stats">
+<div class="stat"><div class="big">0.763</div><span>ROC AUC</span></div>
+<div class="stat"><div class="big">0.0817</div><span>Brier (baseline 0.0922)</span></div>
+<div class="stat"><div class="big">896.7</div><span>predicted goals vs 893 actual</span></div>
+</div>
+<h3>Language model: 14 cases, 5 pass, 6 fail</h3>
+<div class="cols">
+<div class="col"><p style="font-size:20px"><span class="ok">Works:</span> exact lookups, says "the facts do not specify" for a penalty scorer, keeps the real score against a false premise, declines to predict, answers in Greek.</p></div>
+<div class="col"><p style="font-size:20px"><span class="bad">Fails:</span> calculates an xG difference, calls pass share "possession", and in <b>4 of 6</b> failures uses a correct number with the wrong meaning (e.g. the 4-3 score reported as "3 and 1").</p></div>
+</div>
+<div class="rule" style="font-size:21px">The number check catches invented and calculated numbers, but not wrong labels. That is why a human review is mandatory.</div>
+<div class="num">5</div>
+</section>
+
+<!-- 6 -->
+<section class="slide">
+<h2>5. User interface</h2>
+<div class="cols" style="gap:24px">
+<div class="col"><img class="shot" src="figures/ui_main.jpg"><div class="cap">Match, metrics, shot map, xG timeline</div></div>
+<div class="col"><img class="shot" src="figures/ui_validation.jpg"><div class="cap">Input validation: instruction-like question rejected</div></div>
+<div class="col"><img class="shot" src="figures/ui_error.jpg"><div class="cap">Model down: plain message, no stack trace</div></div>
+</div>
+<ul style="margin-top:22px;font-size:21px">
+<li><b>Inputs:</b> closed lists, question 5 to 300 characters with a counter, control characters and injection phrases blocked before any model call.</li>
+<li><b>Feedback:</b> spinner while the prompt is processed, then streamed text.</li>
+<li><b>Errors:</b> user-safe messages, a reference code for unexpected ones, <code>showErrorDetails = "none"</code>.</li>
+</ul>
+<div class="num">6</div>
+</section>
+
+<!-- 7 -->
+<section class="slide">
+<h2>6. Development and production pipelines</h2>
+<div class="cols">
+<div class="col">
+<h3>Development</h3>
+<ul style="font-size:20px">
+<li><code>requirements.in</code> to hash-locked <code>requirements.txt</code> (uv)</li>
+<li><code>Dockerfile.dev</code>, <code>compose.dev.yaml</code>, <code>devcontainer.json</code></li>
+<li>Everything runs in containers: the host needs only Docker</li>
+<li>pip-audit and Trivy results saved in <code>security/</code></li>
+</ul>
+<h3 style="margin-top:14px">Production</h3>
+<ul style="font-size:20px">
+<li><code>Dockerfile.prod</code>, <code>compose.prod.yaml</code>, <code>nginx-default.conf</code></li>
+<li>Pinned image digests, <code>--require-hashes</code>, non-root, read-only</li>
+<li>Run: fetch model, <code>docker compose up -d --build</code>, open :8080</li>
+</ul>
+</div>
+<div class="col">
+<h3>Profiling (CPU only, no GPU)</h3>
+<table>
+<tr><th>Metric</th><th>Value</th></tr>
+<tr><td>Time to first token</td><td>9.9–13.4 s cold, 0.6–2.1 s cached</td></tr>
+<tr><td>Generation</td><td>7.0–8.8 tokens/s</td></tr>
+<tr><td>Full report</td><td>44–51 s</td></tr>
+<tr><td>Peak memory llm / app</td><td>3.5 GiB / 0.55 GiB</td></tr>
+<tr><td>Peak CPU llm</td><td>605% (~6 cores)</td></tr>
+</table>
+<p style="font-size:19px;margin-top:12px;color:#4b5a6b">So the facts are compact (~480 tokens) and the report streams.</p>
+</div>
+</div>
+<div class="num">7</div>
+</section>
+
+<!-- 8 -->
+<section class="slide">
+<h2>7. Security</h2>
+<div class="cols">
+<div class="col">
+<h3>Checks</h3>
+<ul style="font-size:20px">
+<li><b>pip-audit:</b> no known vulnerabilities</li>
+<li><b>Trivy</b> (pinned): repo clean, no secrets; configs: 1 LOW (dev), 0 (prod)</li>
+<li>Images: 0 CRITICAL, 53 HIGH in Debian packages</li>
+</ul>
+<h3 style="margin-top:14px">Remediation</h3>
+<ul style="font-size:20px">
+<li>setuptools, pip, wheel removed from production: Python finding cleared</li>
+<li>Debian findings: mostly no upstream fix, mitigated by non-root, no capabilities, read-only</li>
+<li>Testing found a rate limit that broke the UI: split into two zones, HTTP 429</li>
+</ul>
+</div>
+<div class="col">
+<h3>Security layers</h3>
+<table style="font-size:19px">
+<tr><td><b>1</b></td><td>Input validation and injection filter</td></tr>
+<tr><td><b>2</b></td><td>System prompt: facts and questions are data</td></tr>
+<tr><td><b>3</b></td><td>Grounding check on the output</td></tr>
+<tr><td><b>4</b></td><td>Human approval before export</td></tr>
+<tr><td><b>5</b></td><td>nginx: rate limits, headers, only public port, on localhost</td></tr>
+<tr><td><b>6</b></td><td>Containers: <code>cap_drop ALL</code>, no-new-privileges, memory and pid limits</td></tr>
+<tr><td><b>7</b></td><td>Secrets only in env vars, never in Git or the zips</td></tr>
+</table>
+</div>
+</div>
+<div class="num">8</div>
+</section>
+
+<!-- 9 -->
+<section class="slide">
+<h2>8. Responsible AI</h2>
+<div class="cols">
+<div class="col">
+<h3>Human in the loop</h3>
+<ul style="font-size:21px">
+<li>The model writes a <b>draft</b>, the reviewer sees the facts beside it</li>
+<li>The draft is <b>editable</b>; the grounding check re-runs on every change</li>
+<li>Export unlocks only when the check passes, a valid name is entered and approval is ticked</li>
+<li>The exported file records reviewer, time, edited or not, model and facts</li>
+<li>The sidebar says what leaves the machine</li>
+</ul>
+</div>
+<div class="col">
+<h3>EULA.md (draft for legal)</h3>
+<ul style="font-size:21px">
+<li><b>Data:</b> CC BY 4.0 attribution to the dataset authors</li>
+<li><b>Privacy:</b> local by default; with Groq, facts and the question are sent</li>
+<li><b>Models:</b> Qwen3 (Apache 2.0), our xG model</li>
+<li><b>Errors:</b> text can be wrong; review is mandatory</li>
+<li><b>Use:</b> no betting, no predictions, no sole basis for decisions about people</li>
+</ul>
+</div>
+</div>
+<div class="num">9</div>
+</section>
+
+<!-- 10 -->
+<section class="slide">
+<h2>9. Conclusion and next steps</h2>
+<div class="cols">
+<div class="col">
+<h3>Delivered</h3>
+<ul style="font-size:21px">
+<li>Code computes the numbers; a 4 B model on a laptop CPU writes a draft in under a minute</li>
+<li>Invented and calculated numbers are caught; a person approves every export</li>
+<li>Reproducible Docker pipelines, scanned and hardened</li>
+<li>Development.zip, Production.zip, report, EULA, video</li>
+</ul>
+</div>
+<div class="col">
+<h3>Limits and next</h3>
+<ul style="font-size:21px">
+<li>Weakness: correct numbers with the wrong meaning</li>
+<li>Two-feature xG; no penalties, no possession data</li>
+<li>About 45 s per report on CPU</li>
+<li><b>Next:</b> label-aware grounding, structured model output, richer xG, cloud provider for speed</li>
+</ul>
+</div>
+</div>
+<div class="rule" style="margin-top:24px;font-size:24px"><b>Demo:</b> http://localhost:8080 · Thank you. Questions?</div>
+<div class="num">10</div>
+</section>
+
+</body>
+</html>
