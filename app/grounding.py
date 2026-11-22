@@ -4,16 +4,19 @@ from dataclasses import dataclass, field
 NUMBER = re.compile(r"\d+(?:\.\d+)?")
 WORD = re.compile(r"[^\W\d_]+")
 MIN_SURNAME_LENGTH = 4
+# Concepts the dataset does not contain; the facts only have "pass share".
+UNSUPPORTED_TERMS = ("possession",)
 
 
 @dataclass
 class GroundingResult:
     bad_numbers: list = field(default_factory=list)
     bad_names: list = field(default_factory=list)
+    bad_terms: list = field(default_factory=list)
 
     @property
     def ok(self):
-        return not self.bad_numbers and not self.bad_names
+        return not self.bad_numbers and not self.bad_names and not self.bad_terms
 
 
 def _numbers(text):
@@ -45,7 +48,8 @@ def roster_surnames(short_names):
 
 
 def check_grounding(text, facts_text, roster=()):
-    """Every number must exist in the facts; no roster player may appear unless the facts name them."""
+    """Every number must exist in the facts; no roster player may appear unless the facts name them;
+    terms the data cannot support (possession) are flagged."""
     fact_values = {value for _, value, _ in _numbers(facts_text)}
     bad_numbers = [
         token for token, value, decimals in _numbers(text)
@@ -54,4 +58,6 @@ def check_grounding(text, facts_text, roster=()):
     text_words = set(WORD.findall(text))
     fact_words = set(WORD.findall(facts_text))
     bad_names = sorted((text_words & set(roster)) - fact_words)
-    return GroundingResult(bad_numbers=bad_numbers, bad_names=bad_names)
+    lowered, facts_lowered = text.lower(), facts_text.lower()
+    bad_terms = [t for t in UNSUPPORTED_TERMS if t in lowered and t not in facts_lowered]
+    return GroundingResult(bad_numbers=bad_numbers, bad_names=bad_names, bad_terms=bad_terms)

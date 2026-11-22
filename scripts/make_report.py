@@ -48,7 +48,7 @@ def main():
     result = check_grounding("".join(pieces), facts_text, roster_surnames(players["short_name"]))
     print(f"\n\ntime to first piece: {first:.1f} s | total: {total:.1f} s")
     print("grounding: OK" if result.ok else
-          f"grounding: FAILED | numbers not in facts: {result.bad_numbers} | players not in facts: {result.bad_names}")
+          f"grounding: FAILED | numbers not in facts: {result.bad_numbers} | players not in facts: {result.bad_names} | unsupported terms: {result.bad_terms}")
 
 
 if __name__ == "__main__":
