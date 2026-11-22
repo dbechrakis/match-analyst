@@ -1,0 +1,99 @@
+PASS_EVENT_ID = 8
+UNKNOWN = "Unknown"
+
+
+def _team_stats(team_id, shots, events):
+    team_shots = shots[shots["team_id"] == team_id]
+    passes = events[(events["team_id"] == team_id) & (events["event_id"] == PASS_EVENT_ID)]
+    return {
+        "shots": int(len(team_shots)),
+        "on_target": int(team_shots["accurate"].sum()),
+        "xg": round(float(team_shots["xg"].sum()), 2),
+        "passes": int(len(passes)),
+        "pass_accuracy": int(round(100 * passes["accurate"].mean())) if len(passes) else 0,
+    }
+
+
+def _top_shooters(team_id, shots, player_names, n=2):
+    team_shots = shots[shots["team_id"] == team_id]
+    if team_shots.empty:
+        return []
+    grouped = team_shots.groupby("player_id").agg(
+        shots=("xg", "size"), xg=("xg", "sum"), goals=("is_goal", "sum")
+    )
+    top = grouped.sort_values("xg", ascending=False).head(n)
+    return [
+        {
+            "player": player_names.get(pid, UNKNOWN),
+            "shots": int(row["shots"]),
+            "xg": round(float(row["xg"]), 2),
+            "goals": int(row["goals"]),
+        }
+        for pid, row in top.iterrows()
+    ]
+
+
+def match_facts(match, shots, events, team_names, player_names):
+    """Every number the LLM may mention, computed in code.
+
+    `match` is a row of matches.parquet, `shots` is core.charts.match_shots output
+    (with `xg`), `events` are the events of the same match, the two name arguments
+    map team_id / player_id to names. Pass share is the share of passes, which is
+    only a proxy for possession (the dataset has no possession field).
+    """
+    home_id, away_id = int(match["home_team_id"]), int(match["away_team_id"])
+    home = {"name": team_names.get(home_id, UNKNOWN), "score": int(match["home_score"])}
+    away = {"name": team_names.get(away_id, UNKNOWN), "score": int(match["away_score"])}
+    for side, team_id in ((home, home_id), (away, away_id)):
+        side.update(_team_stats(team_id, shots, events))
+        side["top_shooters"] = _top_shooters(team_id, shots, player_names)
+    total_passes = home["passes"] + away["passes"]
+    home["pass_share"] = int(round(100 * home["passes"] / total_passes)) if total_passes else 0
+    away["pass_share"] = 100 - home["pass_share"] if total_passes else 0
+
+    id_to_side = {home_id: home["name"], away_id: away["name"]}
+    chances = shots.sort_values("xg", ascending=False).head(3)
+    top_chances = [
+        {
+            "minute": int(row["minute"]),
+            "team": id_to_side[int(row["team_id"])],
+            "player": player_names.get(int(row["player_id"]), UNKNOWN),
+            "xg": round(float(row["xg"]), 2),
+            "goal": bool(row["is_goal"]),
+        }
+        for _, row in chances.iterrows()
+    ]
+    return {
+        "competition": str(match["competition"]).replace("_", " "),
+        "date": str(match["date_utc"]).split(" ")[0],
+        "home": home,
+        "away": away,
+        "top_chances": top_chances,
+    }
+
+
+def facts_to_text(facts):
+    """Compact text for the prompt. The grounding check reads numbers from this same text."""
+    home, away = facts["home"], facts["away"]
+    lines = [
+        f"Match: {home['name']} vs {away['name']} ({facts['competition']}, {facts['date']}), "
+        f"final score {home['score']}-{away['score']}"
+    ]
+    for side in (home, away):
+        lines.append(
+            f"{side['name']}: {side['shots']} shots ({side['on_target']} on target), "
+            f"xG {side['xg']:.2f}, {side['passes']} passes ({side['pass_accuracy']}% accurate), "
+            f"pass share {side['pass_share']}%"
+        )
+    lines.append("Top chances by xG:")
+    for c in facts["top_chances"]:
+        outcome = "goal" if c["goal"] else "no goal"
+        lines.append(f"- minute {c['minute']}, {c['team']}, {c['player']}, xG {c['xg']:.2f}, {outcome}")
+    lines.append("Top shooters by xG:")
+    for side in (home, away):
+        for s in side["top_shooters"]:
+            lines.append(
+                f"- {side['name']}, {s['player']}: {s['shots']} shots, xG {s['xg']:.2f}, goals {s['goals']}"
+            )
+    lines.append("Note: penalties and own goals are not in the shot and xG data, so shot goals can be below the final score.")
+    return "\n".join(lines)
