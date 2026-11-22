@@ -1,0 +1,33 @@
+FROM python:3.12-slim@sha256:aa943ce411423c7582288f18707ff66eddcbaeb510502d747a72aeb34f30d159
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    HOME=/tmp \
+    MPLCONFIGDIR=/tmp/matplotlib
+
+RUN groupadd --system --gid 10001 app \
+ && useradd --system --uid 10001 --gid app --no-create-home --shell /usr/sbin/nologin app
+
+WORKDIR /srv/app
+
+COPY requirements.txt ./
+# Hash-pinned install, then remove the build tools the app does not need at runtime
+# (setuptools 70.3.0 from the base image has CVE-2025-47273; pip and wheel are not needed either).
+RUN pip install --require-hashes -r requirements.txt \
+ && pip uninstall -y setuptools wheel pip
+
+COPY app ./app
+COPY core ./core
+COPY artifacts ./artifacts
+COPY data/processed ./data/processed
+COPY .streamlit ./.streamlit
+
+USER 10001:10001
+EXPOSE 8501
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=3 \
+    CMD ["python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8501/_stcore/health', timeout=3)"]
+
+CMD ["python", "-m", "streamlit", "run", "app/main.py", "--server.address=0.0.0.0", "--server.port=8501"]
