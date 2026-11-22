@@ -87,14 +87,14 @@
 <section id="ui">
 <h2>5. User Interface</h2>
 <div class="two">
-<figure><img src="figures/ui_main.png" alt="Main screen"><figcaption>Figure 2. Match, metrics, charts.</figcaption></figure>
-<figure><img src="figures/ui_validation.png" alt="Validation error"><figcaption>Figure 3. Instruction-like question rejected.</figcaption></figure>
+<figure><img src="figures/ui_main.jpg" alt="Main screen"><figcaption>Figure 2. Match, metrics, charts.</figcaption></figure>
+<figure><img src="figures/ui_validation.jpg" alt="Validation error"><figcaption>Figure 3. Instruction-like question rejected.</figcaption></figure>
 </div>
 <div class="two">
-<figure><img src="figures/ui_streaming.png" alt="Streaming"><figcaption>Figure 4. Spinner, then streamed draft.</figcaption></figure>
-<figure><img src="figures/ui_error.png" alt="Error message"><figcaption>Figure 5. Model down: message, no stack trace.</figcaption></figure>
+<figure><img src="figures/ui_streaming.jpg" alt="Streaming"><figcaption>Figure 4. Spinner, then streamed draft.</figcaption></figure>
+<figure><img src="figures/ui_error.jpg" alt="Error message"><figcaption>Figure 5. Model down: message, no stack trace.</figcaption></figure>
 </div>
-<figure><img src="figures/ui_approval.png" alt="Approval"><figcaption>Figure 6. Editable draft, grounding result, export locked until approval.</figcaption></figure>
+<figure><img src="figures/ui_approval.jpg" alt="Approval"><figcaption>Figure 6. Editable draft, grounding result, export locked until approval.</figcaption></figure>
 <p><b>Inputs:</b> competition and match are closed lists; the question is 5 to 300 characters with a live counter, whitespace normalised, control characters and instruction-like phrases rejected before any model call; the reviewer name is 2 to 60 letters. <b>Errors:</b> known failures show a plain message; unexpected ones are logged server-side with a reference code, and <code>showErrorDetails = "none"</code> keeps stack traces out of the browser. <b>Feedback:</b> a spinner during prompt processing, then streamed text; grounding shown as a green or amber box.</p>
 </section>
 
