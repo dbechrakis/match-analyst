@@ -1,0 +1,40 @@
+name: match-analyst-dev
+
+services:
+  llm:
+    image: ghcr.io/ggml-org/llama.cpp:server@sha256:8052c13edd987de8858f8150031e025ac3d66823f09cf3ec8220899c4abce220
+    user: "10001:10001"
+    command:
+      - --model
+      - /models/Qwen3-4B-Instruct-2507-Q4_K_M.gguf
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8081"
+      - --jinja
+      - --ctx-size
+      - "8192"
+      - --parallel
+      - "1"
+    environment:
+      HOME: /tmp
+      LLAMA_CACHE: /tmp
+    volumes:
+      - ../models:/models:ro
+    tmpfs:
+      - /tmp:size=64m,noexec,nosuid
+    ports:
+      - "127.0.0.1:8081:8081"
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    read_only: true
+    pids_limit: 256
+    mem_limit: 6g
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8081/health"]
+      interval: 15s
+      timeout: 5s
+      start_period: 120s
+      retries: 5
