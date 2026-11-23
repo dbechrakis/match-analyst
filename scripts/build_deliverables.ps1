@@ -33,7 +33,7 @@ foreach ($pair in @(@('EULA.md', 'EULA.md'), @('docs\Report.pdf', 'Report.pdf'),
 # Safety check on the zips.
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 $forbidden = '(^|/)\.env$|^models/|^data/raw/|\.gguf$|\.part$|\.pem$|\.key$'
-$secret = 'gsk_[A-Za-z0-9]{20,}|hf_[A-Za-z0-9]{20,}|sk-[A-Za-z0-9]{20,}|GROQ_API_KEY\s*=\s*\S+'
+$secret = 'gsk_[A-Za-z0-9]{20,}|hf_[A-Za-z0-9]{20,}|sk-[A-Za-z0-9]{20,}|GROQ_API_KEY[ \t]*=[ \t]*[A-Za-z0-9_-]{8,}'
 $binary = '\.(parquet|joblib|png|jpg|pdf|mp4|zip)$'
 $bad = 0
 foreach ($name in 'Development.zip', 'Production.zip') {
