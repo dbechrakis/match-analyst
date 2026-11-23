@@ -13,9 +13,24 @@ $dist = Join-Path $root 'dist'
 if (Test-Path $dist) { Remove-Item $dist -Recurse -Force }
 New-Item -ItemType Directory -Path $dist | Out-Null
 
-# Development.zip: all tracked files (source, dev files, requirements, devcontainer, tests, evals, security).
-git archive --format=zip -o "$dist\Development.zip" HEAD
-if ($LASTEXITCODE -ne 0) { throw 'git archive failed (Development)' }
+# Development.zip, laid out as the assignment lists it: the source code as one zip, plus the loose
+# development files (yaml, Dockerfile, requirements, devcontainer.json) and the scan outputs (Trivy, pip-audit).
+$stage = Join-Path $dist '_dev'
+New-Item -ItemType Directory -Path $stage | Out-Null
+git archive --format=zip -o "$stage\source-code.zip" HEAD
+if ($LASTEXITCODE -ne 0) { throw 'git archive failed (source code)' }
+$devFiles = @('dev/compose.dev.yaml', 'dev/Dockerfile.dev', 'requirements.in', 'requirements.txt',
+              'requirements-dev.in', 'requirements-dev.txt', '.devcontainer/devcontainer.json')
+foreach ($f in $devFiles) {
+    Copy-Item $f (Join-Path $stage (Split-Path $f -Leaf))
+}
+$scan = Join-Path $stage 'security-scans'
+New-Item -ItemType Directory -Path $scan | Out-Null
+Copy-Item 'security\*.txt' $scan
+tar -a -c -f "$dist\Development.zip" -C $stage .
+if ($LASTEXITCODE -ne 0) { throw 'tar failed (Development)' }
+Copy-Item "$stage\source-code.zip" "$dist\_source-code-check.zip"
+Remove-Item $stage -Recurse -Force
 
 # Production.zip: what Dockerfile.prod and compose.prod.yaml need, plus README and EULA.
 $prod = @('README.md', 'EULA.md', 'deploy', 'app', 'core', 'artifacts', 'data/processed', '.streamlit',
@@ -36,7 +51,7 @@ $forbidden = '(^|/)\.env$|^models/|^data/raw/|\.gguf$|\.part$|\.pem$|\.key$'
 $secret = 'gsk_[A-Za-z0-9]{20,}|hf_[A-Za-z0-9]{20,}|sk-[A-Za-z0-9]{20,}|GROQ_API_KEY[ \t]*=[ \t]*[A-Za-z0-9_-]{8,}'
 $binary = '\.(parquet|joblib|png|jpg|pdf|mp4|zip)$'
 $bad = 0
-foreach ($name in 'Development.zip', 'Production.zip') {
+foreach ($name in 'Development.zip', 'Production.zip', '_source-code-check.zip') {
     $zip = [System.IO.Compression.ZipFile]::OpenRead((Join-Path $dist $name))
     try {
         foreach ($entry in $zip.Entries) {
@@ -51,6 +66,7 @@ foreach ($name in 'Development.zip', 'Production.zip') {
         Write-Host ("{0}: {1} files" -f $name, $zip.Entries.Count)
     } finally { $zip.Dispose() }
 }
+Remove-Item (Join-Path $dist '_source-code-check.zip') -Force
 if ($bad -gt 0) { throw "$bad problem(s) found, do not submit." }
 Write-Host 'Zip check passed: no forbidden files, no secret-looking text.' -ForegroundColor Green
 Get-ChildItem $dist | Select-Object Name, @{n = 'MB'; e = { [math]::Round($_.Length / 1MB, 1) } }
