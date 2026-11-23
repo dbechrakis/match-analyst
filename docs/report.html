@@ -32,7 +32,7 @@
 
 <section id="intro">
 <h2>1. Introduction</h2>
-<p>Club analysts and scouts write a report after every match: who controlled the game, how good the chances were, which players mattered. Writing it is slow, and general chatbots invent numbers. AI Match Analyst lets the user pick any of 1,941 matches, see a shot map and an expected-goals (xG) timeline, get a draft report and ask questions; a person approves the report before export.</p>
+<p>Club analysts and scouts write a report after every match: who controlled the game, how good the chances were, which players mattered. Writing it is slow, and chatbots invent numbers. AI Match Analyst lets the user pick any of 1,941 matches, see a shot map and an expected-goals (xG) timeline, get a draft report and ask questions; a person approves the report before export.</p>
 <p><b>Objectives:</b> (1) every number is computed by code, never by the language model; (2) it runs on a CPU-only laptop with an open local model, so by default no data leaves the machine; (3) unsupported claims are flagged and a human stays in the loop; (4) builds are reproducible and scanned.</p>
 </section>
 
@@ -53,10 +53,10 @@
 
 <section id="data-model">
 <h2>3. Dataset and Model Selection</h2>
-<p><b>Dataset.</b> Wyscout <i>Soccer match event dataset</i> [1–3], figshare collection 4415000, version 5, CC BY 4.0 (redistribution allowed with attribution). It covers the 2017/18 top five European leagues, the 2018 World Cup and Euro 2016: 1,941 matches, 3,251,294 events, 43,078 shots. Events carry type, team, player, time, pitch coordinates and tags such as goal or accurate.</p>
+<p><b>Dataset.</b> Wyscout <i>Soccer match event dataset</i> [1–3], figshare collection 4415000, version 5, CC BY 4.0. It covers the 2017/18 top five European leagues, the 2018 World Cup and Euro 2016: 1,941 matches, 3,251,294 events, 43,078 shots.</p>
 <p><b>Preprocessing.</b> Downloads are MD5-checked and SHA-256 hashes recorded; each event keeps 11 columns and 10 tags; time becomes a continuous minute; the result is a 33 MB Parquet file. Names stored as literal Unicode escapes are decoded (a defect found in evaluation). Penalties are a separate event type and stay out of xG.</p>
 <p><b>xG model.</b> Logistic regression (scikit-learn [5]) on shot distance and goal-mouth angle, split 80/20 <i>by match</i> to avoid leakage; the saved model is trained on the training set only.</p>
-<p><b>Language model.</b> Qwen3-4B-Instruct-2507 [4], Apache 2.0, as the Q4_K_M GGUF file (2.5 GB, SHA-256 <code>3605803b…4c67e597</code>, verified on download), served by llama.cpp [6]. Model card: 4.0 B parameters, 36 layers, grouped-query attention, 262,144-token native context (we use 8,192), non-thinking only. <b>Criteria:</b> short instruction-bound writing in English and Greek; runs on a 15.6 GB CPU laptop (3.5 GB peak); permissive licence; better than the previous Qwen3-4B on every instruction benchmark in its card.</p>
+<p><b>Language model.</b> Qwen3-4B-Instruct-2507 [4], Apache 2.0, as the Q4_K_M GGUF file (2.5 GB, SHA-256 <code>3605803b…4c67e597</code>, verified on download), served by llama.cpp [6]. Model card: 4.0 B parameters, 262,144-token native context (we use 8,192), non-thinking only. <b>Criteria:</b> short instruction-bound writing in English and Greek; runs on a 15.6 GB CPU laptop (3.5 GB peak); permissive licence; better than the previous Qwen3-4B on every instruction benchmark in its card.</p>
 </section>
 
 <section id="evaluation">
@@ -82,7 +82,7 @@
 <tr><td class="bad">F5</td><td>Report, 7-2 match</td><td>Total shots presented as on target. Not caught.</td></tr>
 <tr><td class="bad">F6</td><td>Report, 4-3 match (app, Figure 6)</td><td>Score given as “3 and 1”. Not caught; “possession” in the same draft was.</td></tr>
 </table>
-<p>The model rarely invents numbers; its typical error is a correct number with the wrong meaning, which a number check cannot see, so human review is mandatory. Evaluation also exposed escaped names (“Džemaili”) that made the model invent a player; decoding fixed it. <b>Data sent to a provider:</b> none locally; with optional Groq, only the facts text and the question.</p>
+<p>The model rarely invents numbers; its typical error is a correct number with the wrong meaning, which a number check cannot see, so human review is mandatory. <b>Data sent to a provider:</b> none locally; with optional Groq, only the facts text and the question.</p>
 </section>
 
 <section id="ui">
@@ -96,7 +96,7 @@
 <figure><img src="figures/ui_error.jpg" alt="Error message"><figcaption>Figure 5. Model down: message, no stack trace.</figcaption></figure>
 </div>
 <figure><img src="figures/ui_approval.jpg" alt="Approval"><figcaption>Figure 6. Editable draft, grounding result, export locked until approval.</figcaption></figure>
-<p><b>Inputs:</b> competition and match are closed lists; the question is 5 to 300 characters with a live counter, whitespace normalised, control characters and instruction-like phrases rejected before any model call; the reviewer name is 2 to 60 letters. <b>Errors:</b> known failures show a plain message; unexpected ones are logged server-side with a reference code, and <code>showErrorDetails = "none"</code> keeps stack traces out of the browser. <b>Feedback:</b> a spinner during prompt processing, then streamed text; grounding shown as a green or amber box.</p>
+<p><b>Inputs:</b> competition and match are closed lists; the question is 5 to 300 characters with a live counter, instruction-like phrases and control characters rejected before any model call; the reviewer name is 2 to 60 letters. <b>Errors:</b> known failures show a plain message; unexpected ones are logged server-side with a reference code, and <code>showErrorDetails = "none"</code> keeps stack traces out of the browser. <b>Feedback:</b> a spinner during prompt processing, then streamed text; grounding shown as a green or amber box.</p>
 </section>
 
 <section id="dev">
@@ -136,19 +136,19 @@ start http://localhost:8080</pre>
 <section id="security">
 <h2>8. Security</h2>
 <p><b>Checks.</b> pip-audit [8]: no known vulnerabilities. Trivy [8], pinned by digest: repository clean (no vulnerable packages, no secrets); <code>Dockerfile.dev</code> one LOW (no HEALTHCHECK), <code>Dockerfile.prod</code> none; images 0 CRITICAL, 53 HIGH in Debian packages, plus setuptools CVE-2025-47273 in the development image.</p>
-<p><b>Remediation.</b> setuptools, pip and wheel are removed from production, clearing the Python finding. The Debian findings mostly lack an upstream fix and need privileges the containers do not have (non-root, no capabilities, read-only); a rebuild on a newer base will clear them. Testing also showed the first rate limit blocked Streamlit’s 100+ script files; static files now have their own limit and excess requests get HTTP 429.</p>
+<p><b>Remediation.</b> setuptools, pip and wheel are removed from production, clearing the Python finding. Debian offers a fix only for <code>apt</code>, <code>libapt-pkg7.0</code> and <code>zlib1g</code>; the rest are marked affected or fix deferred. We accept this risk: the containers run non-root, without capabilities, read-only, and only nginx is exposed, on localhost. A rebuild on a newer pinned base will clear the fixable ones. Testing also showed the first rate limit blocked Streamlit’s 100+ script files; static files now have their own limit and excess requests get HTTP 429.</p>
 <p><b>Layers.</b> Input validation; a system prompt treating facts and questions as data; grounding check; human approval; rate limits and headers; only nginx exposed, on localhost; secrets only in environment variables, never in Git or images; pinned digests and hashes.</p>
 </section>
 
 <section id="rai">
 <h2>9. Responsible AI</h2>
-<p><b>Human in the loop.</b> The model writes a draft. The reviewer sees the facts beside it and can edit it; the grounding check re-runs on each edit; export unlocks only when the check passes, a valid name is entered and approval is ticked. The exported file records reviewer, time, whether edited, model and facts. The sidebar states what leaves the machine. Predictions and betting are out of scope.</p>
+<p><b>Human in the loop.</b> The model writes a draft. The reviewer sees the facts beside it and can edit it; the grounding check re-runs on each edit; export unlocks only when the check passes, a valid name is entered and approval is ticked. The exported file records reviewer, time, whether edited, model and facts. Predictions and betting are out of scope.</p>
 <p><b>EULA.</b> A draft <code>EULA.md</code> covers data attribution (CC BY 4.0), privacy (local default, what Groq receives), model licences, errors and mandatory review, acceptable use (no betting, no sole basis for decisions about people), no warranty and liability.</p>
 </section>
 
 <section id="conclusion">
 <h2>10. Conclusion</h2>
-<p>The objectives are met: code computes the numbers, a 4 B model on a laptop CPU writes drafts in under a minute, invented and calculated numbers are caught, and a person approves every export. Four of six failures used real numbers with the wrong meaning, the main weakness. Other limits: a two-feature xG model, no penalties or possession in the data, and about 45 s per report. Next steps: label-aware grounding, structured model output, a richer xG model and the cloud provider for speed.</p>
+<p>The objectives are met: code computes the numbers, a 4 B model on a laptop CPU writes drafts in under a minute, invented and calculated numbers are caught, and a person approves every export. Four of six failures used real numbers with the wrong meaning, the main weakness. Other limits: a two-feature xG model, no penalties or possession in the data, and about 45 s per report. Next steps: label-aware grounding, structured output, a richer xG model.</p>
 </section>
 </main>
 
