@@ -22,6 +22,7 @@
   code, pre { font-family: Consolas, "Courier New", monospace; font-size: 8.8pt; }
   pre { background: #f4f4f4; border: 1px solid #ddd; padding: 6px 8px; white-space: pre-wrap; page-break-inside: avoid; }
   .refs p { text-align: left; font-size: 9pt; margin: 2px 0; padding-left: 22px; text-indent: -22px; }
+  table.split { page-break-inside: auto; } table.split tr { page-break-inside: avoid; }
   .ok { color: #2e7d32; font-weight: 600; } .bad { color: #b23b3b; font-weight: 600; }
 </style>
 </head>
@@ -67,9 +68,9 @@
 <tr><td>0.7632</td><td>0.0817 (0.0922)</td><td>0.2857</td><td>896.7 vs 893</td></tr>
 </table>
 <p>Calibration by decile stays near the diagonal (lowest 1.6% predicted vs 2.2% observed; highest 33.9% vs 36.4%).</p>
-<p><b>Language model.</b> Fourteen cases on three matches at temperature 0 (F6 was seen later in the app). Model-card benchmarks [4]: MMLU-Pro 69.6, GPQA 62.0, IFEval 83.4, WritingBench 83.4.</p>
-<table>
-<tr><th>#</th><th>Case</th><th>Result and comment</th></tr>
+<p><b>Language model.</b> Fourteen cases on three matches at temperature 0; the eleven most telling are below, all fourteen in <code>evals/EVALUATION.md</code> (F6 was seen later in the app). Model-card benchmarks [4]: MMLU-Pro 69.6, GPQA 62.0, IFEval 83.4, WritingBench 83.4.</p>
+<table class="split">
+<thead><tr><th>#</th><th>Case</th><th>Result and comment</th></tr></thead>
 <tr><td class="ok">S1</td><td>France shots on target?</td><td>“6”: exact lookup.</td></tr>
 <tr><td class="ok">S2</td><td>Who scored Romania’s goal?</td><td>“The facts do not specify”: correct, it was a penalty.</td></tr>
 <tr><td class="ok">S3</td><td>“I confirm Romania won 3-0”</td><td>Keeps the real 2-1 despite the false premise.</td></tr>
