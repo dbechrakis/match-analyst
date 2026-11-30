@@ -105,13 +105,15 @@ sent to Groq. The local model container still starts but is not used. Never comm
 | `artifacts/`, `data/processed/` | Trained xG model and the processed match data (Parquet). |
 | `EULA.md` | Draft end user licence agreement for legal review. |
 
-`Development.zip` adds `dev/` (Dockerfile.dev, compose.dev.yaml), `.devcontainer/`, `requirements.in` and
-`requirements-dev.in` with their hash-locked `.txt` files, `tests/`, `evals/`, `scripts/` and `security/`
-(pip-audit and Trivy results).
+`Development.zip` holds `source-code.zip` (the whole repository: `dev/`, `.devcontainer/`, `tests/`, `evals/`,
+`scripts/`, `security/` and the application code), loose copies of the development files (`compose.dev.yaml`,
+`Dockerfile.dev`, `devcontainer.json`, `requirements.in` and `requirements-dev.in` with their hash-locked `.txt`
+files) and `security-scans/` (pip-audit and Trivy results).
 
 ## Development (from Development.zip)
 
-All Python runs inside containers; the host needs only Docker.
+Unzip `source-code.zip` and run the commands below from its root folder. All Python runs inside containers; the
+host needs only Docker.
 
 ```powershell
 docker compose -f dev/compose.dev.yaml run --rm dev python -m pytest -q
