@@ -69,4 +69,13 @@ foreach ($name in 'Development.zip', 'Production.zip', '_source-code-check.zip')
 Remove-Item (Join-Path $dist '_source-code-check.zip') -Force
 if ($bad -gt 0) { throw "$bad problem(s) found, do not submit." }
 Write-Host 'Zip check passed: no forbidden files, no secret-looking text.' -ForegroundColor Green
-Get-ChildItem $dist | Select-Object Name, @{n = 'MB'; e = { [math]::Round($_.Length / 1MB, 1) } }
+
+# Blackboard has three links: Report (PDF), Presentation (PDF), Code (ZIP). The code zip carries the rest.
+$sub = Join-Path $dist 'submission'
+New-Item -ItemType Directory -Path $sub | Out-Null
+Copy-Item "$dist\Report.pdf" "$sub\Bechrakis_Final_Project_Report.pdf"
+Copy-Item "$dist\Presentation.pdf" "$sub\Bechrakis_Final_Project_Presentation.pdf"
+$codeFiles = @('Development.zip', 'Production.zip', 'EULA.md', 'Demo.mp4') | Where-Object { Test-Path (Join-Path $dist $_) }
+tar -a -c -f "$sub\Bechrakis_Final_Project_Code.zip" -C $dist @codeFiles
+if ($LASTEXITCODE -ne 0) { throw 'tar failed (Code)' }
+Get-ChildItem $dist, $sub -File | Select-Object Name, @{n = 'MB'; e = { [math]::Round($_.Length / 1MB, 1) } }
