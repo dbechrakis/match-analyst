@@ -30,3 +30,21 @@ def test_model_gives_higher_xg_to_closer_shots():
     close = xg_for_position(model, 94, 50)[0]
     far = xg_for_position(model, 65, 50)[0]
     assert 0.0 <= far < close <= 1.0
+
+
+def test_extended_model_learns_that_headers_score_less():
+    from core.xg_model import FEATURES_EXTENDED, predict_xg
+
+    rng = np.random.default_rng(1)
+    x = rng.uniform(75, 100, 6000)
+    y = rng.uniform(30, 70, 6000)
+    header = rng.random(6000) < 0.3
+    distance, angle = shot_features(x, y)
+    p_goal = np.exp(-distance / 10) * np.where(header, 0.25, 0.6)
+    frame = pd.DataFrame({"distance": distance, "angle": angle, "header": header.astype(int),
+                          "is_goal": (rng.random(6000) < p_goal).astype(int)})
+    model = fit(frame, FEATURES_EXTENDED)
+    d, a = shot_features(94, 50)
+    same_spot = pd.DataFrame({"distance": [d, d], "angle": [a, a], "header": [1, 0]})
+    xg_header, xg_foot = predict_xg(model, same_spot, FEATURES_EXTENDED)
+    assert xg_header < xg_foot
