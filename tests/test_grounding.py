@@ -70,3 +70,92 @@ def test_generate_report_runs_grounding_on_the_answer():
     assert good.text == "France had 14 shots." and good.grounding.ok
     bad = generate_report(config, FACTS, ROSTER, transport=_llm_says("France had 99 shots."))
     assert bad.grounding.bad_numbers == ["99"]
+
+
+FACTS_TWO_TEAMS = (
+    "Match: France vs Romania (European Championship, 2016-06-10), final score 2-1\n"
+    "France: 14 shots (6 on target), xG 1.53, 501 passes (84% accurate), pass share 64%\n"
+    "Romania: 9 shots (3 on target), xG 0.83, 279 passes (77% accurate), pass share 36%\n"
+    "Top chances by xG:\n"
+    "- minute 3, Romania, B. Stancu, xG 0.30, no goal\n"
+    "- minute 56, France, O. Giroud, xG 0.30, goal\n"
+    "Top shooters by xG:\n"
+    "- France, O. Giroud: 4 shots, xG 0.83, goals 1\n"
+    "- Romania, B. Stancu: 2 shots, xG 0.42, goals 0"
+)
+TEAMS = ("France", "Romania")
+
+
+def test_numbers_swapped_between_teams_are_flagged():
+    result = check_grounding("France had 9 shots and Romania had 14.", FACTS_TWO_TEAMS, ROSTER, TEAMS)
+    assert result.bad_numbers == []  # both numbers exist somewhere in the facts
+    assert result.bad_attributions == ["9 (France)", "14 (Romania)"] and not result.ok
+
+
+def test_correctly_attributed_text_passes():
+    text = (
+        "France had 14 shots and 501 passes, compared to Romania's 9 shots. "
+        "O. Giroud scored in minute 56 with 4 shots. Stancu had the first chance (minute 3)."
+    )
+    assert check_grounding(text, FACTS_TWO_TEAMS, ROSTER, TEAMS).ok
+
+
+def test_number_given_to_the_wrong_player_is_flagged():
+    result = check_grounding("Stancu took 4 shots.", FACTS_TWO_TEAMS, ROSTER, TEAMS)
+    assert result.bad_attributions == ["4 (Stancu)"]
+
+
+def test_clause_with_two_names_is_not_judged():
+    # 4 is Giroud's, not Stancu's; with two players named, the clause is skipped rather than guessed
+    assert check_grounding("Giroud outshone Stancu with 4 shots.", FACTS_TWO_TEAMS, ROSTER, TEAMS).ok
+
+
+def test_number_words_are_checked():
+    assert check_grounding("France had seventeen shots.", FACTS_TWO_TEAMS).bad_numbers == ["seventeen"]
+    result = check_grounding("Giroud scored twice.", FACTS_TWO_TEAMS, ROSTER, TEAMS)
+    assert result.bad_attributions == ["twice (Giroud)"]
+    assert check_grounding("Giroud scored one goal.", FACTS_TWO_TEAMS, ROSTER, TEAMS).ok
+
+
+def test_number_words_in_ordinary_prose_are_ignored():
+    text = "No one doubted the two teams. One of the chances was a goal for France."
+    assert check_grounding(text, FACTS_TWO_TEAMS, ROSTER, TEAMS).ok
+
+
+def test_problems_lists_every_kind_of_failure():
+    result = check_grounding("France had 9 shots and 99 passes, Possession too.", FACTS_TWO_TEAMS, ROSTER, TEAMS)
+    problems = result.problems()
+    assert problems[0] == "numbers not in the facts: 99"
+    assert "terms the data cannot support: possession" in problems
+    assert "numbers given to the wrong team or player: 9 (France)" in problems
+
+
+def _llm_says_in_turn(*texts):
+    bodies = iter(texts)
+    seen = []
+
+    def handler(request):
+        seen.append(json.loads(request.content))
+        chunk = json.dumps({"choices": [{"delta": {"content": next(bodies)}}]})
+        return httpx.Response(200, content=f"data: {chunk}\n\ndata: [DONE]\n\n".encode())
+
+    return httpx.MockTransport(handler), seen
+
+
+def test_failed_answer_is_rewritten_once_with_the_check_result():
+    config = LLMConfig("local", "http://llm:8081/v1", "m", "")
+    transport, seen = _llm_says_in_turn("France dominated possession.", "France had a 64% pass share.")
+    report = generate_report(config, FACTS_TWO_TEAMS, ROSTER, transport=transport, team_names=TEAMS)
+    assert report.grounding.ok and report.attempts == 2
+    assert report.text == "France had a 64% pass share."
+    retry = seen[1]["messages"]
+    assert retry[-2] == {"role": "assistant", "content": "France dominated possession."}
+    assert "possession" in retry[-1]["content"] and "fact check rejected" in retry[-1]["content"]
+
+
+def test_rewrite_stops_after_the_retry_limit():
+    config = LLMConfig("local", "http://llm:8081/v1", "m", "")
+    transport, seen = _llm_says_in_turn("France had 99 shots.", "France had 98 shots.")
+    report = generate_report(config, FACTS_TWO_TEAMS, ROSTER, transport=transport, team_names=TEAMS)
+    assert not report.grounding.ok and report.attempts == 2 and len(seen) == 2
+    assert report.grounding.bad_numbers == ["98"]
