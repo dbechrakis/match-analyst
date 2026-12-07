@@ -9,6 +9,8 @@ from sklearn.preprocessing import StandardScaler
 from core.data import shot_features
 
 FEATURES = ["distance", "angle"]
+# Experimental, for scripts/compare_xg.py only; the app keeps the two-feature model.
+FEATURES_EXTENDED = ["distance", "angle", "header"]
 MODEL_PATH = Path("artifacts/xg_model.joblib")
 METRICS_PATH = Path("artifacts/metrics.json")
 
@@ -17,14 +19,14 @@ def build_model():
     return make_pipeline(StandardScaler(), LogisticRegression(max_iter=1000))
 
 
-def fit(shots):
+def fit(shots, features=FEATURES):
     model = build_model()
-    model.fit(shots[FEATURES], shots["is_goal"])
+    model.fit(shots[features], shots["is_goal"])
     return model
 
 
-def predict_xg(model, shots):
-    return model.predict_proba(shots[FEATURES])[:, 1]
+def predict_xg(model, shots, features=FEATURES):
+    return model.predict_proba(shots[features])[:, 1]
 
 
 def xg_for_position(model, x, y):
