@@ -1,0 +1,24 @@
+name: tests
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  pytest:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      # actions/checkout v4.2.2, pinned by commit like the image digests
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      # Same image and command as on the laptop; the container user (uid 10001) only needs to read the checkout
+      - name: Build the dev image
+        run: docker compose -f dev/compose.dev.yaml build dev
+      - name: Run the tests
+        run: docker compose -f dev/compose.dev.yaml run --rm -e PYTHONDONTWRITEBYTECODE=1 dev python -m pytest -q -p no:cacheprovider
