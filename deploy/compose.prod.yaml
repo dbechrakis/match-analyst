@@ -48,11 +48,14 @@ services:
       LLM_PROVIDER: ${LLM_PROVIDER:-local}
       GROQ_API_KEY: ${GROQ_API_KEY:-}
       LLM_MODEL: ${LLM_MODEL:-}
+      REPORT_CACHE_DIR: /srv/app/cache
     depends_on:
       llm:
         condition: service_healthy
     tmpfs:
       - /tmp:size=128m,noexec,nosuid
+    volumes:
+      - report_cache:/srv/app/cache
     cap_drop:
       - ALL
     security_opt:
@@ -82,3 +85,6 @@ services:
     pids_limit: 128
     mem_limit: 128m
     restart: unless-stopped
+
+volumes:
+  report_cache:
