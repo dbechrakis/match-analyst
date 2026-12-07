@@ -5,6 +5,7 @@ Code computes every number (shots, xG, passes); a local language model only expl
 flags text that is not supported by the numbers; a named human approves before anything can be exported.
 
 Course project, ITC 6226 AI Applications Development, The American College of Greece (DEREE).
+The version submitted for grading is the git tag `v1.0-submission`; see "Changes after submission" below.
 
 ## What you need
 
@@ -58,7 +59,9 @@ When all three services (`llm`, `app`, `nginx`) show `healthy` or `running`, ope
 **4. Use it.**
 
 1. Choose a competition and a match. Metrics, a shot map and an xG timeline appear.
-2. Press **Generate report**. The text streams in (about 45 seconds for a full report on a laptop CPU).
+2. Press **Generate report**. The text streams in (about 45 seconds for a full report on a laptop CPU). If the
+   draft fails the grounding check, the model is shown what failed and rewrites it once. A report that passed
+   the check is stored, so the next time it loads at once (**Write a new one** asks the model again).
 3. Edit the draft if needed. The grounding check re-runs on every change.
 4. Enter your name, tick the approval box. **Export approved report** unlocks only when the check passes.
 5. Optional: type a question about the match (5 to 300 characters) and press **Ask**.
@@ -133,4 +136,25 @@ Container" uses `.devcontainer/devcontainer.json`. New packages go into `require
   (2019) *Soccer match event dataset*, figshare, <https://doi.org/10.6084/m9.figshare.c.4415000.v5>.
 - Language model: Qwen3-4B-Instruct-2507 (Qwen Team), Apache 2.0, GGUF Q4_K_M, run with llama.cpp (MIT).
 - xG model: our own logistic regression on shot distance and angle.
-- Not for betting or for predicting results. See `EULA.md`.
+- Source code: MIT licence (`LICENSE`). Data and models keep their own licences above. Not for betting or for
+  predicting results. See `EULA.md`.
+
+## Changes after submission (v1.1)
+
+- **Stricter grounding check** (`app/grounding.py`). Besides numbers that are not in the facts, it now flags
+  numbers written as words before a counted noun ("two goals", "scored twice"), and numbers given to the wrong
+  team or player: in a clause that names one player (or one team), every number must be on a fact line of that
+  player or team. Clauses with no name or several names are not judged, so the check may miss an error but
+  should not reject correct text.
+- **One rewrite on failure** (`app/report.py`). The failed draft and the list of problems go back to the model,
+  which writes the answer again; the second text is checked the same way. Re-run the evaluation with
+  `python -m evals.run_evals` (writes `evals/results_v1_1.md`; `evals/results.md` is the submitted run).
+- **Stored reports** (`app/report_cache.py`). The key is a hash of the model name, prompt and facts, so any
+  change produces a new report. `python -m scripts.precompute_reports --competition European_Championship`
+  writes reports in advance to `data/report_cache/` (shipped in the image); the production stack also keeps
+  new reports in the `report_cache` volume. Stored reports still pass through the grounding check and the
+  human approval.
+- **CI**: `.github/workflows/tests.yml` runs the test suite in the dev image on every push.
+- **Experimental xG with headers**: `python -m scripts.compare_xg` trains the two-feature model and one that
+  also knows whether the shot was a header, on the same split, and writes `artifacts/xg_comparison.json`.
+  The app keeps the two-feature model.
