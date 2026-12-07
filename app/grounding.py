@@ -7,23 +7,66 @@ MIN_SURNAME_LENGTH = 4
 # Concepts the dataset does not contain; the facts only have "pass share".
 UNSUPPORTED_TERMS = ("possession",)
 
+# Numbers written as words. A word counts only before a counted noun ("two goals", "one shot")
+# or as "twice"/"thrice", so ordinary prose ("no one", "the two teams") is left alone.
+WORD_VALUES = {
+    w: i for i, w in enumerate(
+        "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen "
+        "fifteen sixteen seventeen eighteen nineteen twenty".split()
+    )
+}
+WORD_VALUES.update({"twice": 2, "thrice": 3})
+COUNTED = r"(?:goals?|shots?|chances?|passes|attempts?|saves?)"
+NUMBER_WORD = re.compile(
+    r"\b(" + "|".join(w for w in WORD_VALUES if w not in ("twice", "thrice")) + r")\b"
+    r"(?=\s+(?:[\w-]+\s+)?" + COUNTED + r"\b)"
+    r"|\b(twice|thrice)\b",
+    re.IGNORECASE,
+)
+# A clause is the unit for attribution: a number is attributed to the one team or player named in it.
+# Sentence ends skip initials ("O. Giroud") and decimals ("1.53") because they need a space after the dot.
+CLAUSE_SPLIT = re.compile(
+    r"(?<!\b[A-Z])[.!?;:]\s+|,\s+"
+    r"|\s+(?:vs\.?|versus|compared (?:to|with)|while|whereas|but|and|against)\s+",
+    re.IGNORECASE,
+)
+
 
 @dataclass
 class GroundingResult:
     bad_numbers: list = field(default_factory=list)
     bad_names: list = field(default_factory=list)
     bad_terms: list = field(default_factory=list)
+    bad_attributions: list = field(default_factory=list)
 
     @property
     def ok(self):
-        return not self.bad_numbers and not self.bad_names and not self.bad_terms
+        return not (self.bad_numbers or self.bad_names or self.bad_terms or self.bad_attributions)
+
+    def problems(self):
+        """Short descriptions of every failure, for the user and for the retry prompt."""
+        out = []
+        if self.bad_numbers:
+            out.append(f"numbers not in the facts: {', '.join(self.bad_numbers)}")
+        if self.bad_names:
+            out.append(f"players not in the facts: {', '.join(self.bad_names)}")
+        if self.bad_terms:
+            out.append(f"terms the data cannot support: {', '.join(self.bad_terms)}")
+        if self.bad_attributions:
+            out.append(f"numbers given to the wrong team or player: {', '.join(self.bad_attributions)}")
+        return out
 
 
-def _numbers(text):
+def _numbers(text, words=True):
+    """(token, value, decimals) for every number in the text: digits, and number words if `words`."""
     out = []
     for token in NUMBER.findall(text):
         decimals = len(token.split(".")[1]) if "." in token else 0
         out.append((token, float(token), decimals))
+    if words:
+        for m in NUMBER_WORD.finditer(text):
+            token = m.group(0)
+            out.append((token, float(WORD_VALUES[token.lower()]), 0))
     return out
 
 
@@ -47,10 +90,57 @@ def roster_surnames(short_names):
     return {s for s in (surname(n) for n in short_names) if len(s) >= MIN_SURNAME_LENGTH}
 
 
-def check_grounding(text, facts_text, roster=()):
-    """Every number must exist in the facts; no roster player may appear unless the facts name them;
-    terms the data cannot support (possession) are flagged."""
-    fact_values = {value for _, value, _ in _numbers(facts_text)}
+def _fact_entities(facts_text, team_names, roster):
+    """Map each team and each player in the facts to the numbers on the fact lines that name them."""
+    lines = facts_text.splitlines()
+    fact_words = set(WORD.findall(facts_text))
+    players = {w for w in fact_words if w in roster}
+    teams = {t for t in team_names if t and t in facts_text}
+
+    def values(name, is_player):
+        found = set()
+        for line in lines:
+            hit = name in set(WORD.findall(line)) if is_player else name in line
+            if hit:
+                found |= {v for _, v, _ in _numbers(line, words=False)}
+        return found
+
+    return (
+        {t: values(t, False) for t in teams},
+        {p: values(p, True) for p in players},
+    )
+
+
+def _bad_attributions(text, facts_text, team_names, roster):
+    """In a clause that names exactly one player (or, with no player, exactly one team), every number
+    must appear on a fact line of that player or team. Clauses with no name or several names are skipped,
+    so the check can miss errors but should not flag correct text."""
+    teams, players = _fact_entities(facts_text, team_names, roster)
+    bad = []
+    for clause in CLAUSE_SPLIT.split(text):
+        if not clause or not clause.strip():
+            continue
+        words = set(WORD.findall(clause))
+        named_players = sorted(p for p in players if p in words)
+        named_teams = [t for t in teams if t in clause]
+        # "Gabriel Jesus" gives two roster words with the same fact lines: one player, not two
+        if len({frozenset(players[p]) for p in named_players}) == 1:
+            entity, allowed = " ".join(named_players), players[named_players[0]]
+        elif not named_players and len(named_teams) == 1:
+            entity, allowed = named_teams[0], teams[named_teams[0]]
+        else:
+            continue
+        for token, value, decimals in _numbers(clause):
+            if not _is_grounded(value, decimals, allowed):
+                bad.append(f"{token} ({entity})")
+    return bad
+
+
+def check_grounding(text, facts_text, roster=(), team_names=()):
+    """Every number (digits or a counted number word) must exist in the facts; numbers must belong to
+    the team or player the sentence gives them to; no roster player may appear unless the facts name
+    them; terms the data cannot support (possession) are flagged."""
+    fact_values = {value for _, value, _ in _numbers(facts_text, words=False)}
     bad_numbers = [
         token for token, value, decimals in _numbers(text)
         if not _is_grounded(value, decimals, fact_values)
@@ -60,4 +150,11 @@ def check_grounding(text, facts_text, roster=()):
     bad_names = sorted((text_words & set(roster)) - fact_words)
     lowered, facts_lowered = text.lower(), facts_text.lower()
     bad_terms = [t for t in UNSUPPORTED_TERMS if t in lowered and t not in facts_lowered]
-    return GroundingResult(bad_numbers=bad_numbers, bad_names=bad_names, bad_terms=bad_terms)
+    # Attribution only for numbers that exist somewhere in the facts; the others are already bad_numbers.
+    attributions = [
+        a for a in _bad_attributions(text, facts_text, team_names, roster)
+        if a.split(" (")[0] not in bad_numbers
+    ]
+    return GroundingResult(
+        bad_numbers=bad_numbers, bad_names=bad_names, bad_terms=bad_terms, bad_attributions=attributions
+    )

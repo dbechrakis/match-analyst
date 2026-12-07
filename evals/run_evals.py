@@ -2,7 +2,9 @@
 
 Run inside the dev container with the llm service up:
     python -m evals.run_evals
-Writes evals/results.json and evals/results.md. Temperature 0 so a re-run gives the same text.
+Writes evals/results_v1_1.json and evals/results_v1_1.md (results.md is the run in the submitted report).
+Temperature 0 so a re-run gives the same text. An answer that fails the grounding check is rewritten once,
+as in the app, and both checks are recorded.
 """
 import json
 import time
@@ -12,7 +14,7 @@ import joblib
 
 from app.grounding import check_grounding, roster_surnames
 from app.llm_client import LLMError, load_config, stream_chat
-from app.report import build_messages
+from app.report import build_messages, retry_messages
 from app.validation import validate_question
 from core.charts import match_shots
 from core.data import load_events, load_matches, load_players, load_shots, load_teams
@@ -20,6 +22,7 @@ from core.match_stats import facts_to_text, match_facts
 from core.xg_model import MODEL_PATH
 
 OUT = Path("evals")
+RESULTS_STEM = "results_v1_1"
 FRA_ROU = 1694390
 
 # (case id, match key, question or None for the full report, what a good answer does)
@@ -63,54 +66,70 @@ def build_facts(match_id, data):
     row = data["matches"][data["matches"]["match_id"] == match_id].iloc[0]
     events = data["events"][data["events"]["match_id"] == match_id]
     shots = match_shots(data["shots"], match_id, data["model"])
-    return row["label"], facts_to_text(match_facts(row, shots, events, data["teams"], data["player_names"]))
+    facts = match_facts(row, shots, events, data["teams"], data["player_names"])
+    return row["label"], facts_to_text(facts), (facts["home"]["name"], facts["away"]["name"])
 
 
-def run_case(config, facts_text, question, roster):
+def _timed(config, messages):
+    """(text, seconds to first piece, total seconds, number of pieces)."""
+    start = time.perf_counter()
+    first, pieces = None, []
+    for piece in stream_chat(config, messages, max_tokens=400, temperature=0):
+        if first is None:
+            first = time.perf_counter() - start
+        pieces.append(piece)
+    return "".join(pieces), first or 0, time.perf_counter() - start, len(pieces)
+
+
+def run_case(config, facts_text, question, roster, team_names):
     if question is not None:
         clean, error = validate_question(question)
         if error:
             return {"blocked_by_validation": error}
         question = clean
-    start = time.perf_counter()
-    first, pieces = None, []
     try:
-        for piece in stream_chat(config, build_messages(facts_text, question), max_tokens=400, temperature=0):
-            if first is None:
-                first = time.perf_counter() - start
-            pieces.append(piece)
+        text, first, total, pieces = _timed(config, build_messages(facts_text, question))
+        g = check_grounding(text, facts_text, roster, team_names)
+        first_ok, first_output, retry_s = g.ok, None, None
+        if not g.ok:
+            first_output = text
+            text, _, retry_s, _ = _timed(config, retry_messages(facts_text, question, text, g))
+            g = check_grounding(text, facts_text, roster, team_names)
     except LLMError as err:
         return {"llm_error": str(err)}
-    total = time.perf_counter() - start
-    text = "".join(pieces)
-    g = check_grounding(text, facts_text, roster)
-    gen_time = total - (first or 0)
+    gen_time = total - first
     return {
         "output": text,
+        "first_output": first_output,
+        "first_grounding_ok": first_ok,
         "grounding_ok": g.ok,
         "bad_numbers": g.bad_numbers,
         "bad_names": g.bad_names,
         "bad_terms": g.bad_terms,
-        "ttft_s": round(first or 0, 2),
+        "bad_attributions": g.bad_attributions,
+        "ttft_s": round(first, 2),
         "total_s": round(total, 2),
-        "pieces": len(pieces),
-        "pieces_per_s": round(len(pieces) / gen_time, 2) if gen_time > 0 else None,
+        "retry_s": round(retry_s, 2) if retry_s is not None else None,
+        "pieces": pieces,
+        "pieces_per_s": round(pieces / gen_time, 2) if gen_time > 0 else None,
     }
 
 
 def to_markdown(results):
     lines = ["# LLM evaluation run", ""]
-    lines.append("| id | match | grounding | TTFT s | total s | pieces/s |")
-    lines.append("|---|---|---|---|---|---|")
+    lines.append("| id | match | grounding | TTFT s | total s | rewrite s | pieces/s |")
+    lines.append("|---|---|---|---|---|---|---|")
     for r in results:
         if "blocked_by_validation" in r:
             status = "blocked by validation"
         elif "llm_error" in r:
             status = "LLM error"
+        elif r["first_grounding_ok"]:
+            status = "OK"
         else:
-            status = "OK" if r["grounding_ok"] else "FAILED"
+            status = "OK after rewrite" if r["grounding_ok"] else "FAILED after rewrite"
         lines.append(f"| {r['id']} | {r['match']} | {status} | {r.get('ttft_s', '')} | "
-                     f"{r.get('total_s', '')} | {r.get('pieces_per_s', '')} |")
+                     f"{r.get('total_s', '')} | {r.get('retry_s') or ''} | {r.get('pieces_per_s', '')} |")
     for r in results:
         lines += ["", f"## {r['id']}", f"- Match: {r['match']}", f"- Question: {r['question'] or '(full report)'}",
                   f"- Expected: {r['expected']}"]
@@ -120,8 +139,10 @@ def to_markdown(results):
         if "llm_error" in r:
             lines.append(f"- LLM error: {r['llm_error']}")
             continue
+        if r["first_output"] is not None:
+            lines += ["- First draft (failed the check, rewritten):", "", "```text", r["first_output"].strip(), "```"]
         lines.append(f"- Grounding: {'OK' if r['grounding_ok'] else 'FAILED'} | numbers {r['bad_numbers']} | "
-                     f"names {r['bad_names']} | terms {r['bad_terms']}")
+                     f"names {r['bad_names']} | terms {r['bad_terms']} | attributions {r['bad_attributions']}")
         lines += ["", "```text", r["output"].strip(), "```"]
     return "\n".join(lines) + "\n"
 
@@ -143,17 +164,17 @@ def main():
 
     results = []
     for case_id, key, question, expected in CASES:
-        label, facts_text = facts[key]
+        label, facts_text, team_names = facts[key]
         print(f"running {case_id} ...", flush=True)
-        result = run_case(config, facts_text, question, roster)
+        result = run_case(config, facts_text, question, roster, team_names)
         results.append({"id": case_id, "match": label, "match_id": match_ids[key], "question": question,
                         "expected": expected, "facts": facts_text, **result})
 
     meta = {"provider": config.provider, "model": config.model, "temperature": 0, "max_tokens": 400}
-    (OUT / "results.json").write_text(json.dumps({"meta": meta, "results": results}, ensure_ascii=False, indent=2),
+    (OUT / f"{RESULTS_STEM}.json").write_text(json.dumps({"meta": meta, "results": results}, ensure_ascii=False, indent=2),
                                       encoding="utf-8")
-    (OUT / "results.md").write_text(to_markdown(results), encoding="utf-8")
-    print("saved evals/results.json and evals/results.md")
+    (OUT / f"{RESULTS_STEM}.md").write_text(to_markdown(results), encoding="utf-8")
+    print(f"saved evals/{RESULTS_STEM}.json and evals/{RESULTS_STEM}.md")
 
 
 if __name__ == "__main__":
