@@ -199,3 +199,15 @@ def test_than_separates_the_two_sides_of_a_comparison():
     # "Their" is France; before the fix 64 was given to Romania, the only team named in the clause
     text = "Their pass share (64%) was greater than Romania's (36%)."
     assert check_grounding(text, FACTS_TWO_TEAMS, ROSTER, TEAMS).ok
+
+
+def test_ranges_comparative_verbs_and_respectively_are_not_misattributed():
+    # all three came from rejected drafts of real reports (evals/rejected_reports.json)
+    for text in (
+        "France controlled the game with more shots (14 to 9) and 501 passes.",
+        "Their xG of 1.53 outpaced Romania's 0.83.",
+        "Giroud and Stancu had 4 and 2 shots respectively.",
+    ):
+        assert check_grounding(text, FACTS_TWO_TEAMS, ROSTER, TEAMS).ok, text
+    # a single side with a wrong number is still caught
+    assert check_grounding("Romania had 14 shots.", FACTS_TWO_TEAMS, ROSTER, TEAMS).bad_attributions == ["14 (Romania)"]
