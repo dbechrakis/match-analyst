@@ -5,8 +5,12 @@ Run inside the dev container with the llm service up:
 About 35 seconds per match on a laptop CPU (more when a rewrite is needed). Reports go to data/report_cache/
 and are shipped in the production image, so the app shows them without waiting for the model.
 Matches that already have a stored report are skipped, so the script can be stopped and run again.
+Every draft that failed the grounding check is kept in evals/rejected_reports.json with the problems found,
+to tell a model mistake from a check that is too strict.
 """
 import argparse
+import json
+from pathlib import Path
 
 import joblib
 
@@ -18,6 +22,8 @@ from core.charts import match_shots
 from core.data import load_events, load_matches, load_players, load_shots, load_teams
 from core.match_stats import facts_to_text, match_facts
 from core.xg_model import MODEL_PATH
+
+REJECTED = Path("evals/rejected_reports.json")
 
 
 def main():
@@ -37,6 +43,7 @@ def main():
     pool = matches[matches["competition"] == args.competition].sort_values("date_utc")
     if args.limit:
         pool = pool.head(args.limit)
+    rejected = json.loads(REJECTED.read_text(encoding="utf-8")) if REJECTED.is_file() else {}
     stored = skipped = failed = 0
     for i, row in enumerate(pool.itertuples(index=False), start=1):
         row = row._asdict()
@@ -54,6 +61,10 @@ def main():
         except LLMError as err:
             print(f"stopped: {err}")
             break
+        if report.rejected:
+            rejected[str(match_id)] = {"match": row["label"], "stored": report.grounding.ok,
+                                       "facts": facts_text, "drafts": report.rejected}
+            REJECTED.write_text(json.dumps(rejected, ensure_ascii=False, indent=2), encoding="utf-8")
         if report.grounding.ok:
             save_cached(key, report.text, config.model, SHIPPED_DIR)
             stored += 1
