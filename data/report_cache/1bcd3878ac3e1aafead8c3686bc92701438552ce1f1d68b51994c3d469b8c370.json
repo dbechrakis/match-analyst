@@ -1,0 +1,5 @@
+{
+  "text": "Portugal controlled the game with more passes (511 vs 276) and a higher pass share (65% vs 35%), indicating better ball movement and dominance. Despite Hungary’s lower pass count, Portugal’s xG (1.64) significantly outperformed Hungary’s (0.48), showing superior chance creation. The gap in xG was 1.16, reflecting Portugal’s more effective attacking play. Only one of Portugal’s top chances (Nani’s xG 0.22 at minute 10) missed, while Hungary’s best chance (Á. Elek, xG 0.20 at minute 63) also failed. Cristiano Ronaldo was the key player, scoring a goal with xG 0.36 at minute 61 and contributing 6 shots with 0.88 xG. Nani added 3 shots and 0.43 xG, scoring one goal. Hungary’s Á. Elek had 2 shots and 0.30 xG, but no goals. The match ended 3-3, showing that despite Portugal’s better chances, Hungary’s resilience and goal-scoring ability balanced the result.",
+  "model": "qwen3-4b-instruct-2507",
+  "created_at": "2026-12-08 19:07 UTC"
+}

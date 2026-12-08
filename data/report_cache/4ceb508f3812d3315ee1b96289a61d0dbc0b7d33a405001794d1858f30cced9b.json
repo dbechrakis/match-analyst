@@ -1,0 +1,5 @@
+{
+  "text": "England controlled the game through more passes and better chance creation. They had 516 passes, 18 shots (4 on target), xG 3.35, and a pass share of 73%. Wales had 195 passes, 6 shots (2 on target), xG 0.48, and a pass share of 27%. England’s xG was 2.87 higher than Wales’; they had 12 more shots and 2 more on target. The top chance was at minute 55, England, J. Vardy, xG 0.79, goal. H. Kane had xG 0.78 at minute 31, no goal. G. Cahill had xG 0.37 at minute 25, no goal. J. Vardy had 1 shot, xG 0.79, 1 goal. H. Kane had 1 shot, xG 0.78, 0 goals. G. Bale had 3 shots, xG 0.29, 0 goals. J. Chester had 1 shot, xG 0.14, 0 goals. England won 2–1.",
+  "model": "qwen3-4b-instruct-2507",
+  "created_at": "2026-12-08 18:47 UTC"
+}

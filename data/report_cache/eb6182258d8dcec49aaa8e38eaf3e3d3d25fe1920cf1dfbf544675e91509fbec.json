@@ -1,0 +1,5 @@
+{
+  "text": "Switzerland had 492 passes, 90% accurate, pass share 60%. France had 330 passes, 83% accurate, pass share 40%. Switzerland had 5 shots, 0 on target, xG 0.16. France had 12 shots, 4 on target, xG 0.83. Switzerland’s B. Embolo had 1 shot, xG 0.07. B. Džemaili had 2 shots, xG 0.06. France’s A. Gignac had 3 shots, xG 0.31. P. Pogba had 4 shots, xG 0.23. Switzerland had 0 goals. France had 0 goals. France had more shots, more on target, and higher xG. Switzerland had more accurate passes and higher pass share. The game ended 0-0.",
+  "model": "qwen3-4b-instruct-2507",
+  "created_at": "2026-12-08 18:57 UTC"
+}

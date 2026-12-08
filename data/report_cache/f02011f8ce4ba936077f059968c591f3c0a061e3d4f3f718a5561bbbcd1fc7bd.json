@@ -1,0 +1,5 @@
+{
+  "text": "England controlled the game, dominating in passes with 514 compared to Iceland’s 231, and holding a clear pass share advantage of 69% versus 31%. This indicates stronger ball movement and control. England created more high-quality chances, with a higher xG of 1.32 compared to Iceland’s 0.98, showing better shot quality. Despite only one goal, England had more shots (16 vs 8) and more on-target attempts (though one fewer on target). The top chances were created by England and Iceland in similar xG values, but Iceland scored early via R. Sigurðsson, who had a high xG of 0.48. England’s D. Alli and H. Kane contributed with shots, though no goals. Iceland’s R. Sigurðsson was the top scorer and had a strong xG, but overall, England’s superior pass share and xG suggest better control and chance creation. The game was decided by a goal in the 5th minute, despite England’s higher shot volume and better overall chance quality.",
+  "model": "qwen3-4b-instruct-2507",
+  "created_at": "2026-12-08 19:21 UTC"
+}

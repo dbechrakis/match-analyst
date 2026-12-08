@@ -1,0 +1,5 @@
+{
+  "text": "England had 426 passes, 11 shots, 4 on target, xG 0.99, and a pass share of 52%. Russia had 387 passes, 6 shots, 2 on target, xG 0.63, and a pass share of 48%. England had 5 more shots, 2 more on target, and 39 more passes. England’s xG was 0.36 higher. A. Lallana had 3 shots, xG 0.36. D. Alli had 2 shots, xG 0.20. V. Berezutski had 2 shots, xG 0.37 and scored 1 goal. S. Ignashevich had 1 shot, xG 0.11. The top chance was at minute 91, Russia, xG 0.20, goal. A. Lallana had xG 0.17 at minute 21, no goal. D. Alli had xG 0.17 at minute 8, no goal.",
+  "model": "qwen3-4b-instruct-2507",
+  "created_at": "2026-12-08 18:31 UTC"
+}

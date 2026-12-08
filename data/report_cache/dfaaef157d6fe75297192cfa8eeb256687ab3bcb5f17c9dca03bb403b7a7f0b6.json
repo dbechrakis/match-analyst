@@ -1,0 +1,5 @@
+{
+  "text": "France controlled the game, dominating in both passes and chances. They had 501 passes (84% accurate) compared to Romania’s 279 (74% accurate), with France’s pass share at 64%—a clear advantage in ball movement. France also created more high-quality chances, with an xG of 1.53 compared to Romania’s 0.83, a difference of 0.70. The top chance was a goal in the 56th minute by O. Giroud, who had a high xG of 0.30. Another chance in the 51st minute also came from Giroud, with xG 0.21. France’s top shooter, Giroud, had 4 shots and scored one goal, while A. Griezmann added 3 shots with no goals. Romania’s best chance came from B. Stancu, who had xG 0.42 but no goal. Despite fewer shots, Romania’s chances were less effective. France’s superior control and better xG led to a 2-1 win.",
+  "model": "qwen3-4b-instruct-2507",
+  "created_at": "2026-12-08 18:25 UTC"
+}

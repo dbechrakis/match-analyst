@@ -1,0 +1,5 @@
+{
+  "text": "Wales controlled the game with more passes (475 vs 448) and a higher pass accuracy (86% vs 83%), though they shared slightly more of the pass load (51% vs 49%). Wales created significantly better chances, with a higher xG (2.13 vs 0.98), showing superior attacking efficiency. Despite only scoring one goal, Wales had 19 shots (12 on target) compared to Russia’s 11 (2 on target), indicating more consistent attacking pressure. The top chance by xG came from Wales at minute 25, with S. Vokes scoring 0.40 xG, and another at minute 33. Wales’ G. Bale was the top shooter with 8 shots and 0.64 xG, scoring one goal. Russia’s top chance was at minute 84, with A. Dzyuba having 0.37 xG. Both teams had no goals from shots with xG, suggesting missed opportunities. Overall, Wales dominated in terms of shot volume, xG, and passing control, showing a more effective and consistent attacking game.",
+  "model": "qwen3-4b-instruct-2507",
+  "created_at": "2026-12-08 19:00 UTC"
+}
