@@ -1,0 +1,5 @@
+{
+  "text": "Germany had 15 shots (6 on target), xG 1.23, 644 passes, 88% accuracy, pass share 70%. France had 11 shots (5 on target), xG 0.83, 270 passes, 81% accuracy, pass share 30%. Germany’s top chances: minute 92, xG 0.19; minute 78, xG 0.18; minute 81, xG 0.16. France’s top shooter: A. Griezmann with 5 shots, xG 0.47, 1 goal. Germany’s top shooters: J. Kimmich with 4 shots, xG 0.29; S. Mustafi with 1 shot, xG 0.18. Germany’s pass share was 70%, France’s was 30%. The final score was 0–2. No goals came from shots with xG above 0.47. All numbers are from the facts.",
+  "model": "qwen3-4b-instruct-2507",
+  "created_at": "2026-12-08 18:06 UTC"
+}

@@ -1,0 +1,5 @@
+{
+  "text": "Hungary controlled the game with a higher pass share (49%) compared to Austria’s 51%, though both teams had similar pass accuracy at 78%. Hungary created more high-quality chances, with a total xG of 0.97 compared to Austria’s 0.82, and converted one of their top chances (xG 0.26) into a goal. Austria had fewer shots on target and missed opportunities, with no goals from their top chances. Hungary’s Á. Szalai was the key player, contributing three shots with a total xG of 0.50 and scoring one goal. B. Dzsudzsák added two shots with minimal xG. Austria’s D. Alaba and M. Hinteregger had limited impact, with no goals despite some xG. Despite Austria’s slightly higher pass share, Hungary’s superior shot quality and goal conversion led to a 2-0 win. The match showed Hungary’s better finishing and better chance creation, despite similar passing efficiency.",
+  "model": "qwen3-4b-instruct-2507",
+  "created_at": "2026-12-08 16:27 UTC"
+}

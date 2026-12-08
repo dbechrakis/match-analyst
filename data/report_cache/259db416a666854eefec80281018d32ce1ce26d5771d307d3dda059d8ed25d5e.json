@@ -1,0 +1,5 @@
+{
+  "text": "Portugal had more shots (18 vs 13) and a higher xG (1.14 vs 0.89), indicating better chance creation. However, Poland scored one goal from a high-xG opportunity at minute 1, showing effective finishing. Portugal’s pass share was 47%, while Poland’s was 53%, suggesting Poland had slightly more control of the game in terms of pass distribution. Both teams had accurate passing (Poland 86%, Portugal 84%), but Poland’s higher pass share implies greater ball movement and control. The top chance by xG was Portugal’s at minute 78 (xG 0.19), which missed. Poland’s A. Milik had a low-xG chance at minute 68. Key players were R. Lewandowski, who scored and had a strong xG (0.49), and Portugal’s Nani and Cristiano Ronaldo, who created chances but without goals. Despite Portugal’s better xG, the match ended 1-1, showing both teams created opportunities but only one converted.",
+  "model": "qwen3-4b-instruct-2507",
+  "created_at": "2026-12-08 17:59 UTC"
+}

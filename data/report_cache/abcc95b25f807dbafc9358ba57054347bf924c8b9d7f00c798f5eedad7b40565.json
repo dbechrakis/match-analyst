@@ -1,0 +1,5 @@
+{
+  "text": "Portugal had 386 passes (86% accurate), pass share 44%, 15 shots (5 on target), xG 1.31. Wales had 496 passes (88% accurate), pass share 56%, 8 shots (3 on target), xG 0.88. Portugal’s top chance was at minute 43, xG 0.30 (Cristiano Ronaldo). Wales’ top chances were at minute 72 (xG 0.26, J. Chester) and minute 66 (xG 0.25, S. Vokes). Top shooters: Cristiano Ronaldo (6 shots, xG 0.66, 1 goal), Nani (2 shots, xG 0.21, 1 goal), J. Chester (1 shot, xG 0.26, 0 goals), S. Vokes (1 shot, xG 0.25, 0 goals). Portugal controlled the game with more xG and better shot quality. Despite fewer shots, their chances were more effective, leading to a 2-0 win.",
+  "model": "qwen3-4b-instruct-2507",
+  "created_at": "2026-12-08 18:05 UTC"
+}

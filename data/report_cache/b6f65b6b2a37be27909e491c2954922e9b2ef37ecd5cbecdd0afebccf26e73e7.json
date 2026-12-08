@@ -1,0 +1,5 @@
+{
+  "text": "Portugal controlled the game with more passes and a higher pass share (61% vs 39%), indicating greater ball dominance. They had 20 shots (6 on target) compared to Austria’s 3 (1 on target), showing more attacking pressure. The xG data reflects this, with Portugal’s 1.72 significantly higher than Austria’s 0.28, indicating better quality chances. Despite this, no goals were scored, highlighting a gap between opportunity and conversion. Key players included Cristiano Ronaldo, who created top chances at minute 55 (xG 0.35) and minute 21 (xG 0.23), though he failed to score. Nani also contributed with 3 shots and xG 0.35. Austria’s only shot came from M. Harnik at minute 2 (xG 0.22). The match ended 0-0, suggesting poor finishing despite clear chances. Portugal’s control and better xG show superior attacking efficiency, but the lack of goals reflects a failure to convert opportunities.",
+  "model": "qwen3-4b-instruct-2507",
+  "created_at": "2026-12-08 17:41 UTC"
+}

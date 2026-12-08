@@ -1,0 +1,5 @@
+{
+  "text": "Wales controlled the game slightly, with a pass share of 42% compared to Slovakia’s 58%. Despite fewer shots, Wales created more high-quality chances, with a total xG of 0.89 compared to Slovakia’s 0.76. The top chance was a 0.43 xG opportunity at minute 72, linked to A. Ramsey, who had a total xG of 0.45 from two shots. G. Bale added 0.33 xG from three shots, though no goals were scored. Slovakia had more shots (11 vs 7) and better pass accuracy (86% vs 83%), but their chances were less effective, with only one on target. Key players like A. Ramsey and G. Bale were active in creating chances, but failed to convert. The match ended 2-1, suggesting that while Wales had better shot quality, Slovakia’s volume and accuracy may have contributed to the final result. Overall, the game was tightly contested, with Wales generating more valuable chances despite fewer attempts.",
+  "model": "qwen3-4b-instruct-2507",
+  "created_at": "2026-12-08 16:14 UTC"
+}

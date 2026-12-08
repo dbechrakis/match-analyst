@@ -1,0 +1,5 @@
+{
+  "text": "Both teams had equal pass share of 50%. Belgium had 20 shots (8 on target), xG 1.43; Sweden had 9 shots (3 on target), xG 0.89. Belgium had more shots and higher xG, indicating better chance creation. Sweden’s top chance was M. Berg at minute 4, xG 0.22. Belgium’s top chances were A. Witsel at minute 6, xG 0.25, and T. Meunier at minute 44, xG 0.18. Top shooters: Sweden’s Z. Ibrahimović had 4 shots, xG 0.40, goals 0; M. Berg had 1 shot, xG 0.22, goals 0. Belgium’s R. Lukaku had 4 shots, xG 0.40, goals 0; A. Witsel had 2 shots, xG 0.29, goals 0. The final score was 0–1, with Belgium scoring the only goal. Despite equal pass share, Belgium created more chances and converted one. Sweden had fewer shots and lower xG, with no goals from top chances.",
+  "model": "qwen3-4b-instruct-2507",
+  "created_at": "2026-12-08 17:45 UTC"
+}

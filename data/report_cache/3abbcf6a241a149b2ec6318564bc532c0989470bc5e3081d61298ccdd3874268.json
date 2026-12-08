@@ -1,0 +1,5 @@
+{
+  "text": "England controlled the game, dominating with 516 passes compared to Wales’ 195, and a pass share of 73% versus 27%. Their higher shot volume and xG (3.35) showed better attacking efficiency, with three top chances—two of which were high-quality, including a 0.79 xG goal at minute 55. Only one of England’s shots converted, but the xG-to-goal ratio reflected strong opportunity creation. Wales had fewer chances (6 shots, xG 0.48), with no goals from their top chances. Key players included J. Vardy, who scored with a 0.79 xG chance, and H. Kane, who had a 0.78 xG chance that missed. Wales’ G. Bale had three shots with low xG (0.29), and J. Chester had a minimal 0.14 xG. The match showed England’s superior control and chance creation, with better shot quality and volume, leading to a 2-1 win.",
+  "model": "qwen3-4b-instruct-2507",
+  "created_at": "2026-12-08 16:33 UTC"
+}

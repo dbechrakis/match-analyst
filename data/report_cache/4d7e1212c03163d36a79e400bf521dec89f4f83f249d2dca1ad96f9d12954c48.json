@@ -1,0 +1,5 @@
+{
+  "text": "Russia controlled the game, with 532 passes (88% accurate) and a pass share of 66%, compared to Slovakia’s 268 passes (82% accurate) and 34% pass share. Russia had 13 shots (2 on target) and xG 1.11, while Slovakia had 9 shots (4 on target) and xG 0.68. The top chance with xG was at minute 22, Russia, A. Dzyuba, xG 0.30, no goal. At minute 79, Russia, D. Glushakov, xG 0.20, goal. At minute 65, Russia, F. Smolov, xG 0.19, no goal. A. Dzyuba had 2 shots, xG 0.39, goals 0. D. Glushakov had 3 shots, xG 0.32, goals 1. M. Hamšík had 5 shots, xG 0.25, goals 1. M. Škrtel had 1 shot, xG 0.12, goals 0. Russia created more chances and had a higher xG, with one goal from D. Glushakov.",
+  "model": "qwen3-4b-instruct-2507",
+  "created_at": "2026-12-08 16:30 UTC"
+}

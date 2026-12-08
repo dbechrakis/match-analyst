@@ -1,0 +1,5 @@
+{
+  "text": "Croatia had 390 passes and a pass share of 54%, while the Czech Republic had 331 passes and a pass share of 46%. Croatia had 16 shots (6 on target) and xG 1.39, while the Czech Republic had 5 shots (3 on target) and xG 0.46. Croatia’s I. Rakitić had 4 shots and xG 0.36, and M. Mandžukić had 3 shots and xG 0.31. M. Škoda of the Czech Republic had 2 shots and xG 0.21, scoring one goal. L. Krejčí of the Czech Republic had 1 shot and xG 0.20. The top chance by xG was at minute 51, Czech Republic, L. Krejčí, xG 0.20. The top chance by xG was at minute 19, Croatia, M. Mandžukić, xG 0.17. The top chance by xG was at minute 79, Croatia, M. Brozović, xG 0.16. Croatia had more passes and a higher pass share, indicating greater control of the game. Despite higher xG, only one goal was scored from chances, showing inefficiency in conversion. The final score was 2-2.",
+  "model": "qwen3-4b-instruct-2507",
+  "created_at": "2026-12-08 16:39 UTC"
+}
