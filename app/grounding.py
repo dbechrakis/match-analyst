@@ -6,6 +6,10 @@ WORD = re.compile(r"[^\W\d_]+")
 MIN_SURNAME_LENGTH = 4
 # Concepts the dataset does not contain; the facts only have "pass share".
 UNSUPPORTED_TERMS = ("possession",)
+# Roster surnames that are also ordinary English words. Capitalised at the start of a sentence
+# ("Given that France...") they are words, not players; anywhere else they still count as names.
+COMMON_WORD_SURNAMES = {"Given", "Grant", "Long", "Rose", "Young"}
+SENTENCE_START = re.compile(r"(?:^|[.!?]\s+|\n\s*)([^\W\d_]+)")
 
 # Numbers written as words. A word counts only before a counted noun ("two goals", "one shot")
 # or as "twice"/"thrice", so ordinary prose ("no one", "the two teams") is left alone.
@@ -26,7 +30,7 @@ NUMBER_WORD = re.compile(
 # A clause is the unit for attribution: a number is attributed to the one team or player named in it.
 # Sentence ends skip initials ("O. Giroud") and decimals ("1.53") because they need a space after the dot.
 CLAUSE_SPLIT = re.compile(
-    r"(?<!\b[A-Z])[.!?;:]\s+|,\s+"
+    r"(?<!\b[A-Z])[.!?;:]\s+|,\s+|\s*\n\s*"
     r"|\s+(?:vs\.?|versus|compared (?:to|with)|while|whereas|but|and|against)\s+",
     re.IGNORECASE,
 )
@@ -146,6 +150,11 @@ def check_grounding(text, facts_text, roster=(), team_names=()):
         if not _is_grounded(value, decimals, fact_values)
     ]
     text_words = set(WORD.findall(text))
+    starts = SENTENCE_START.findall(text)
+    for word in COMMON_WORD_SURNAMES & set(starts):
+        # a word, not a player, when every use of it is at the start of a sentence
+        if len(re.findall(rf"\b{word}\b", text)) == starts.count(word):
+            text_words.discard(word)
     fact_words = set(WORD.findall(facts_text))
     bad_names = sorted((text_words & set(roster)) - fact_words)
     lowered, facts_lowered = text.lower(), facts_text.lower()

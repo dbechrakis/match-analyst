@@ -159,3 +159,15 @@ def test_rewrite_stops_after_the_retry_limit():
     report = generate_report(config, FACTS_TWO_TEAMS, ROSTER, transport=transport, team_names=TEAMS)
     assert not report.grounding.ok and report.attempts == 2 and len(seen) == 2
     assert report.grounding.bad_numbers == ["98"]
+
+
+def test_common_word_surname_at_sentence_start_is_a_word():
+    roster = ROSTER | {"Given"}
+    text = "Given that France scored 2 goals, France deserved it."
+    assert check_grounding(text, FACTS_TWO_TEAMS, roster, TEAMS).ok
+    assert check_grounding("France beat a team where Given saved.", FACTS_TWO_TEAMS, roster).bad_names == ["Given"]
+
+
+def test_each_line_is_its_own_clause():
+    text = "France: 14 shots, pass share 64%\nRomania: 9 shots, pass share 36%"
+    assert check_grounding(text, FACTS_TWO_TEAMS, ROSTER, TEAMS).ok
