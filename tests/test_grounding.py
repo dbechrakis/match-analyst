@@ -171,3 +171,14 @@ def test_common_word_surname_at_sentence_start_is_a_word():
 def test_each_line_is_its_own_clause():
     text = "France: 14 shots, pass share 64%\nRomania: 9 shots, pass share 36%"
     assert check_grounding(text, FACTS_TWO_TEAMS, ROSTER, TEAMS).ok
+
+
+def test_word_of_a_team_name_is_not_a_player():
+    facts = (
+        "Match: Poland vs Northern Ireland (European Championship, 2016-06-12), final score 1-0\n"
+        "Poland: 18 shots (5 on target), xG 1.07, 551 passes (86% accurate), pass share 72%\n"
+        "Northern Ireland: 2 shots (0 on target), xG 0.08, 216 passes (64% accurate), pass share 28%"
+    )
+    roster = {"Ireland", "Milik"}  # a player called Ireland exists in the dataset
+    text = "Poland outplayed Northern Ireland with 1.07 xG."  # flagged as '1.07 (Ireland)' before the fix
+    assert check_grounding(text, facts, roster, ("Poland", "Northern Ireland")).ok
