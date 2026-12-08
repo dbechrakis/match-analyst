@@ -193,3 +193,9 @@ def test_rejected_drafts_are_kept_with_their_problems():
     transport, _ = _llm_says_in_turn("France had 99 shots.", "France had 98 shots.")
     failed = generate_report(config, FACTS_TWO_TEAMS, ROSTER, transport=transport, team_names=TEAMS)
     assert [d["text"] for d in failed.rejected] == ["France had 99 shots.", "France had 98 shots."]
+
+
+def test_than_separates_the_two_sides_of_a_comparison():
+    # "Their" is France; before the fix 64 was given to Romania, the only team named in the clause
+    text = "Their pass share (64%) was greater than Romania's (36%)."
+    assert check_grounding(text, FACTS_TWO_TEAMS, ROSTER, TEAMS).ok
