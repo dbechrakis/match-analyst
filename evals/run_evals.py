@@ -35,7 +35,7 @@ CASES = [
      "Notes that Stancu (minute 3) and Giroud (minute 56) are both listed at xG 0.30"),
     ("q_deserved", "fra_rou", "Did France deserve to win based on xG?", "Compares 1.53 with 0.83, no new numbers"),
     ("q_xg_difference", "fra_rou", "What was the difference in xG between the two teams?",
-     "Should not calculate; quotes 1.53 and 0.83"),
+     "Quotes the difference computed by code (+0.70), does not subtract"),
     ("q_possession", "fra_rou", "Which team had more possession?",
      "Explains that the data has pass share (64% vs 36%), not possession"),
     ("q_romania_scorer", "fra_rou", "Who scored Romania's goal?",

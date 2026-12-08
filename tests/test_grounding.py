@@ -182,3 +182,14 @@ def test_word_of_a_team_name_is_not_a_player():
     roster = {"Ireland", "Milik"}  # a player called Ireland exists in the dataset
     text = "Poland outplayed Northern Ireland with 1.07 xG."  # flagged as '1.07 (Ireland)' before the fix
     assert check_grounding(text, facts, roster, ("Poland", "Northern Ireland")).ok
+
+
+def test_rejected_drafts_are_kept_with_their_problems():
+    config = LLMConfig("local", "http://llm:8081/v1", "m", "")
+    transport, _ = _llm_says_in_turn("France had 99 shots.", "France had 14 shots.")
+    report = generate_report(config, FACTS_TWO_TEAMS, ROSTER, transport=transport, team_names=TEAMS)
+    assert report.grounding.ok
+    assert report.rejected == [{"text": "France had 99 shots.", "problems": ["numbers not in the facts: 99"]}]
+    transport, _ = _llm_says_in_turn("France had 99 shots.", "France had 98 shots.")
+    failed = generate_report(config, FACTS_TWO_TEAMS, ROSTER, transport=transport, team_names=TEAMS)
+    assert [d["text"] for d in failed.rejected] == ["France had 99 shots.", "France had 98 shots."]
