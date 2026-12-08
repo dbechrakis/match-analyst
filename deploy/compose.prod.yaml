@@ -16,6 +16,9 @@ services:
       - "8192"
       - --parallel
       - "1"
+      # Prompt cache in RAM: the default 8192 MiB exceeds mem_limit and the server slows to a crawl after hours
+      - --cache-ram
+      - "1024"
     environment:
       HOME: /tmp
       LLAMA_CACHE: /tmp
