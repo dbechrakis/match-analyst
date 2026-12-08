@@ -1,0 +1,5 @@
+{
+  "text": "Switzerland had 520 passes and a pass share of 68%. Romania had 245 passes and a pass share of 32%. Switzerland had 14 shots (5 on target) and xG 1.45. Romania had 12 shots (1 on target) and xG 0.82. Switzerland’s B. Embolo had 2 shots and xG 0.25. Switzerland’s H. Seferović had 2 shots and xG 0.24. Romania’s C. Keșerü had 4 shots and xG 0.30. Romania’s O. Hoban had 2 shots and xG 0.20. Switzerland had more passes, higher pass share, and better xG. Romania had fewer shots, lower xG, and fewer on target. The top chance was at minute 43, Switzerland, S. Lichtsteiner, xG 0.21. At minute 67, Switzerland, B. Embolo, xG 0.18. At minute 27, Romania, C. Săpunaru, xG 0.18.",
+  "model": "qwen3-4b-instruct-2507",
+  "created_at": "2026-12-08 18:44 UTC"
+}

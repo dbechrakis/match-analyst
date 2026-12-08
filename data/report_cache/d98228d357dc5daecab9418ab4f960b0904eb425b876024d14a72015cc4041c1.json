@@ -1,0 +1,5 @@
+{
+  "text": "Portugal controlled the game, dominating in both passes and chances. They had 518 passes (85% accurate) compared to Austria’s 338 (80% accurate), with a 22-point advantage in pass share. Portugal created significantly more high-quality chances, with an xG of 1.72 versus Austria’s 0.28—showing a clear gap in shot quality. The top chances were mostly from Portugal, including a 0.35 xG chance from Ronaldo at minute 55 and another at minute 21. Despite no goals, the volume and quality of chances suggest better attacking efficiency. Cristiano Ronaldo was the top chance creator with 8 shots and 0.88 xG, while Nani added 3 shots with 0.35 xG. Austria had only 3 shots and one on target, with minimal xG. The match ended 0-0, highlighting a mismatch in attacking output, though Portugal’s control and shot volume were clearly superior.",
+  "model": "qwen3-4b-instruct-2507",
+  "created_at": "2026-12-08 18:55 UTC"
+}

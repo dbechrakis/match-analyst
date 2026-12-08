@@ -1,0 +1,5 @@
+{
+  "text": "Germany controlled the game, dominating in both shots and passes. They had 18 shots (9 on target) compared to Ukraine’s 5 (3 on target), with a clear advantage in attacking output. Germany’s pass share was 70%, significantly higher than Ukraine’s 30%, showing superior ball movement and control. The xG difference of +0.85 highlights better chance creation, with Germany’s top chance at 0.20 leading to a goal. Ukraine’s only top chance, at 0.29, missed. Key players included B. Schweinsteiger, who scored from a chance with xG 0.20, and J. Draxler, who had 3 shots with xG 0.31. Ukraine’s E. Khacheridi had a chance with xG 0.29, but no goal. Germany’s higher shot volume, better pass share, and superior xG indicate they dominated the game, with effective execution resulting in a 2-0 win.",
+  "model": "qwen3-4b-instruct-2507",
+  "created_at": "2026-12-08 18:35 UTC"
+}

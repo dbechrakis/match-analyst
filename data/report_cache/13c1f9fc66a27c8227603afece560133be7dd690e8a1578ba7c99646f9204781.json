@@ -1,0 +1,5 @@
+{
+  "text": "Italy controlled the game with more shots and better xG, creating clear chances. They had 7 shots (3 on target) compared to Sweden’s 3 (0 on target), with a significant xG advantage of +0.43. Italy’s pass share was 49%, slightly lower than Sweden’s 51%, but they completed 418 passes with 83% accuracy, showing effective ball movement. Sweden had 441 passes and 84% accuracy, indicating high technical quality, but fewer chances. The key moment came in the 87th minute when Eder scored from a chance with xG 0.10, the only goal of the match. Italy’s top chance was at 89 minutes, with Candreva’s xG 0.11, though it missed. Eder was the most effective player, converting one of Italy’s chances. Sweden’s shots were minimal and lacked quality, with only one shot by Durmaz (xG 0.03). Overall, Italy dominated in chance creation and goal conversion, securing a 1-0 win.",
+  "model": "qwen3-4b-instruct-2507",
+  "created_at": "2026-12-08 18:50 UTC"
+}

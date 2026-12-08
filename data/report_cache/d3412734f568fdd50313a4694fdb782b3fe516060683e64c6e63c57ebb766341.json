@@ -1,0 +1,5 @@
+{
+  "text": "Poland controlled the game, dominating in both shot volume and pass share, with 17 shots (4 on target) compared to Northern Ireland’s 1 shot (0 on target). Poland had a significantly higher xG of 1.07 versus 0.02, showing better chance creation. Their pass share of 65% versus Northern Ireland’s 35% highlights superior ball movement and control. The key player was A. Milik, who created the most high-xG chances, including a goal at minute 50. He had 5 shots with a total xG of 0.52, including one goal. J. Błaszczykowski added 3 shots with xG 0.16, though no goals. Northern Ireland’s only shot had xG 0.02 and no goal. The gap in xG (1.05) and shot volume (16 more shots) reflects Poland’s clear superiority in creating and converting chances. The final 1-0 score aligns with Poland’s dominant performance in control, chances, and shot quality.",
+  "model": "qwen3-4b-instruct-2507",
+  "created_at": "2026-12-08 18:34 UTC"
+}

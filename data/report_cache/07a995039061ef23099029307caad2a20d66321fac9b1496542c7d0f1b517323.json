@@ -1,0 +1,5 @@
+{
+  "text": "France had 627 passes, 15 shots (8 on target), xG 1.15, pass share 62%. Iceland had 379 passes, 12 shots (5 on target), xG 2.44, pass share 38%. France had 3 more shots, 3 more on target, and 248 more passes. Iceland had higher xG (2.44 vs 1.15), showing better chance quality. Top chances: minute 62, Iceland, S. Ingason, xG 0.59; minute 24, Iceland, J. Böðvarsson, xG 0.44; minute 60, Iceland, A. Finnbogason, xG 0.26. Top shooters: France, O. Giroud, 2 shots, xG 0.28, 2 goals; France, A. Griezmann, 2 shots, xG 0.24, 1 goal; Iceland, S. Ingason, 2 shots, xG 0.81, 0 goals; Iceland, J. Böðvarsson, 2 shots, xG 0.69, 0 goals. France controlled the game with more passes and higher pass share. Despite lower xG, France scored more goals.",
+  "model": "qwen3-4b-instruct-2507",
+  "created_at": "2026-12-08 19:26 UTC"
+}
