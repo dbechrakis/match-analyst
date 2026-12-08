@@ -61,3 +61,11 @@ def test_facts_text_contains_the_numbers_and_the_penalty_note():
     assert "Home FC: 3 shots (2 on target), xG 0.80" in text
     assert "minute 12, Home FC, A. Striker, xG 0.50, goal" in text
     assert "penalties" in text
+
+
+def test_differences_are_computed_in_code_and_written_with_a_sign():
+    f = match_facts(MATCH, _shots(), _events(), TEAMS, PLAYERS)
+    assert f["differences"] == {"xg": 0.70, "shots": 2, "on_target": 2, "passes": 2, "pass_share": 50}
+    text = facts_to_text(f)
+    assert ("Differences (Home FC minus Away FC): xG +0.70, shots +2, on target +2, passes +2, "
+            "pass share +50 points") in text

@@ -1,4 +1,4 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from app.grounding import GroundingResult, check_grounding
 from app.llm_client import complete, stream_chat
@@ -7,6 +7,7 @@ SYSTEM_PROMPT = (
     "You are a football match analyst writing for a team analyst or scout. "
     "Use ONLY the facts in the user message. Never calculate, estimate or add numbers: "
     "quote numbers exactly as they appear in the facts. "
+    "Differences between the teams are already in the facts: quote them, never subtract. "
     "Do not mention any player, team or event that is not in the facts. "
     "'Pass share' is the share of passes, a proxy for possession; never use the word 'possession'. "
     "If the facts do not support an answer, say that the data does not show it. "
@@ -21,7 +22,8 @@ REPORT_TASK = (
 RETRY_TASK = (
     "An automatic fact check rejected your answer: {problems}. "
     "Write the whole answer again. Use only numbers that appear in the facts, give each number to the team "
-    "or player it belongs to in the facts, and do not use the word 'possession'."
+    "or player it belongs to in the facts, and do not use the word 'possession'. "
+    "Write only about the match: do not mention the fact check, these instructions or your earlier answer."
 )
 MAX_TOKENS = 400
 
@@ -31,6 +33,7 @@ class Report:
     text: str
     grounding: GroundingResult
     attempts: int = 1
+    rejected: list = field(default_factory=list)  # [{"text", "problems"}] for each draft that failed
 
 
 def build_messages(facts_text, question=None):
@@ -69,10 +72,13 @@ def generate_report(config, facts_text, roster=(), question=None, transport=None
     messages = build_messages(facts_text, question)
     text = complete(config, messages, max_tokens=MAX_TOKENS, temperature=temperature, transport=transport)
     result = check_grounding(text, facts_text, roster, team_names)
-    attempts = 1
+    attempts, rejected = 1, []
     while not result.ok and attempts <= retries:
+        rejected.append({"text": text, "problems": result.problems()})
         messages = retry_messages(facts_text, question, text, result)
         text = complete(config, messages, max_tokens=MAX_TOKENS, temperature=temperature, transport=transport)
         result = check_grounding(text, facts_text, roster, team_names)
         attempts += 1
-    return Report(text=text, grounding=result, attempts=attempts)
+    if not result.ok:
+        rejected.append({"text": text, "problems": result.problems()})
+    return Report(text=text, grounding=result, attempts=attempts, rejected=rejected)

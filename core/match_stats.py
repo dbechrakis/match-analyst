@@ -63,11 +63,20 @@ def match_facts(match, shots, events, team_names, player_names):
         }
         for _, row in chances.iterrows()
     ]
+    # Home minus away, computed here so the model can quote a difference instead of calculating it
+    differences = {
+        "xg": round(home["xg"] - away["xg"], 2),
+        "shots": home["shots"] - away["shots"],
+        "on_target": home["on_target"] - away["on_target"],
+        "passes": home["passes"] - away["passes"],
+        "pass_share": home["pass_share"] - away["pass_share"],
+    }
     return {
         "competition": str(match["competition"]).replace("_", " "),
         "date": str(match["date_utc"]).split(" ")[0],
         "home": home,
         "away": away,
+        "differences": differences,
         "top_chances": top_chances,
     }
 
@@ -85,6 +94,11 @@ def facts_to_text(facts):
             f"xG {side['xg']:.2f}, {side['passes']} passes ({side['pass_accuracy']}% accurate), "
             f"pass share {side['pass_share']}%"
         )
+    d = facts["differences"]
+    lines.append(
+        f"Differences ({home['name']} minus {away['name']}): xG {d['xg']:+.2f}, shots {d['shots']:+d}, "
+        f"on target {d['on_target']:+d}, passes {d['passes']:+d}, pass share {d['pass_share']:+d} points"
+    )
     lines.append("Top chances by xG:")
     for c in facts["top_chances"]:
         outcome = "goal" if c["goal"] else "no goal"

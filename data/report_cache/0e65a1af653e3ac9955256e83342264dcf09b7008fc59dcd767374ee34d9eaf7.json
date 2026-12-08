@@ -1,5 +1,0 @@
-{
-  "text": "England had 514 passes, 88% accurate, pass share 69%. Iceland had 231 passes, 75% accurate, pass share 31%. England had 16 shots (4 on target), xG 1.32. Iceland had 8 shots (5 on target), xG 0.98. England’s top chance was at minute 37, xG 0.30. Iceland’s top chance was at minute 54, xG 0.30, and a goal at minute 5, xG 0.19. Top xG: England’s D. Alli had 4 shots, xG 0.42; H. Kane had 5 shots, xG 0.35. Iceland’s R. Sigurðsson had 2 shots, xG 0.48, with 1 goal. K. Árnason had 1 shot, xG 0.16. England had 1 goal, Iceland had 2 goals. The data shows England had more shots and better pass accuracy, but Iceland converted chances more efficiently. R. Sigurðsson was the only player to score.",
-  "model": "qwen3-4b-instruct-2507",
-  "created_at": "2026-12-08 17:58 UTC"
-}
