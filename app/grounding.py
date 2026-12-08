@@ -31,9 +31,14 @@ NUMBER_WORD = re.compile(
 # Sentence ends skip initials ("O. Giroud") and decimals ("1.53") because they need a space after the dot.
 CLAUSE_SPLIT = re.compile(
     r"(?<!\b[A-Z])[.!?;:]\s+|,\s+|\s*\n\s*"
-    r"|\s+(?:vs\.?|versus|compared (?:to|with)|than|while|whereas|but|and|against)\s+",
+    r"|\s+(?:vs\.?|versus|compared (?:to|with)|than|while|whereas|but|and|against)\s+"
+    # "637 to 243": a range between two numbers belongs to both sides
+    r"|(?<=[\d%])\s+to\s+(?=\d)"
+    # "Their xG of 3.35 outpaced Wales' 0.48": the verb separates the two sides
+    r"|\s+(?:outpaced|outperformed|outshot|outscored|outnumbered|exceeded|surpassed|dwarfed)\s+",
     re.IGNORECASE,
 )
+SENTENCE = re.compile(r"(?<!\b[A-Z])[.!?]\s+|\s*\n\s*")
 
 
 @dataclass
@@ -123,7 +128,9 @@ def _bad_attributions(text, facts_text, team_names, roster):
     so the check can miss errors but should not flag correct text."""
     teams, players = _fact_entities(facts_text, team_names, roster)
     bad = []
-    for clause in CLAUSE_SPLIT.split(text):
+    # "Evans and Ward had xG 0.27 and 0.02 respectively": pairs by position, which a clause cannot see
+    sentences = [s for s in SENTENCE.split(text) if "respectively" not in s.lower()]
+    for clause in (c for s in sentences for c in CLAUSE_SPLIT.split(s)):
         if not clause or not clause.strip():
             continue
         words = set(WORD.findall(clause))
