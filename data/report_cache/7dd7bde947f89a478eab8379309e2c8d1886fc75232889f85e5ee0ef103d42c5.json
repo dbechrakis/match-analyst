@@ -1,0 +1,5 @@
+{
+  "text": "France had 495 passes, 19 shots (2 on target), xG 1.76. Albania had 320 passes, 5 shots (0 on target), xG 0.35. France’s pass share was 61%, Albania’s 39%. Top chances: minute 53, France, P. Pogba, xG 0.26; minute 3, France, O. Giroud, xG 0.18; minute 38, Albania, E. Lenjani, xG 0.18. Top shooters: France, O. Giroud, 4 shots, xG 0.62; P. Pogba, 2 shots, xG 0.28; Albania, E. Lenjani, 2 shots, xG 0.21; L. Memushaj, 2 shots, xG 0.11. France created more shots and higher xG, indicating greater control through passing and shot volume. France’s pass share (61%) was higher than Albania’s (39%). The data shows France had more shots and better xG, with key chances at 3 and 53 minutes. No goals were scored from shots, despite higher xG.",
+  "model": "qwen3-4b-instruct-2507",
+  "created_at": "2026-12-08 16:33 UTC"
+}

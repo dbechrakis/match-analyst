@@ -1,0 +1,5 @@
+{
+  "text": "Germany had 657 passes with 90% accuracy and a pass share of 70%. Ukraine had 279 passes with 75% accuracy and a pass share of 30%. Germany had 18 shots (9 on target) with xG 1.36, including one goal from B. Schweinsteiger (xG 0.20) and three shots from J. Draxler (xG 0.31, no goals). Ukraine had 5 shots (3 on target) with xG 0.51, including E. Khacheridi (xG 0.29, no goal) and Y. Konoplyanka (2 shots, xG 0.17, no goals). Germany’s higher pass share and shot xG indicate better control and chance creation. Only one of Germany’s top chances resulted in a goal. The key players were Schweinsteiger and Draxler.",
+  "model": "qwen3-4b-instruct-2507",
+  "created_at": "2026-12-08 16:21 UTC"
+}

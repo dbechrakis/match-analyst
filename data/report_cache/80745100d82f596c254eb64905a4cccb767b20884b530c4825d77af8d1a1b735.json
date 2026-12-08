@@ -1,0 +1,5 @@
+{
+  "text": "Germany had a higher pass share (71%) than Poland (29%). Germany had 14 shots (3 on target), xG 1.14, and 596 passes (87% accurate). Poland had 5 shots (0 on target), xG 0.88, and 246 passes (74% accurate). Top chances: minute 45, Poland, A. Milik, xG 0.52; minute 3, Germany, M. Götze, xG 0.25; minute 21, Poland, A. Milik, xG 0.21. Top shooters by xG: Germany, M. Götze: 2 shots, xG 0.41; Germany, T. Kroos: 3 shots, xG 0.20; Poland, A. Milik: 2 shots, xG 0.73; Poland, R. Lewandowski: 2 shots, xG 0.13. Germany created more chances with higher xG (1.14 vs. 0.88). Despite no goals, Germany had more shots and better chance creation. A. Milik had two shots with xG 0.73 and 0.52, and 0.21. M. Götze had two shots with xG 0.41 and 0.25. No goals were scored from shots. The game was tightly contested with limited scoring opportunities.",
+  "model": "qwen3-4b-instruct-2507",
+  "created_at": "2026-12-08 16:37 UTC"
+}

@@ -1,0 +1,59 @@
+{
+  "split": "GroupShuffleSplit by match_id, test_size=0.2, random_state=42",
+  "header_share_test": 0.1612,
+  "models": {
+    "baseline": {
+      "features": [
+        "distance",
+        "angle"
+      ],
+      "test": {
+        "n_shots": 8692,
+        "goal_rate": 0.1027,
+        "auc": 0.7632,
+        "brier": 0.0817,
+        "brier_baseline": 0.0922,
+        "log_loss": 0.2857,
+        "predicted_goals": 896.7,
+        "actual_goals": 893
+      },
+      "headers_only": {
+        "n_shots": 1401,
+        "goal_rate": 0.1221,
+        "auc": 0.7235,
+        "brier": 0.1052,
+        "brier_baseline": 0.1072,
+        "log_loss": 0.3617,
+        "predicted_goals": 279.3,
+        "actual_goals": 171
+      }
+    },
+    "extended": {
+      "features": [
+        "distance",
+        "angle",
+        "header"
+      ],
+      "test": {
+        "n_shots": 8692,
+        "goal_rate": 0.1027,
+        "auc": 0.7788,
+        "brier": 0.0799,
+        "brier_baseline": 0.0922,
+        "log_loss": 0.2797,
+        "predicted_goals": 897.1,
+        "actual_goals": 893
+      },
+      "headers_only": {
+        "n_shots": 1401,
+        "goal_rate": 0.1221,
+        "auc": 0.7236,
+        "brier": 0.0994,
+        "brier_baseline": 0.1072,
+        "log_loss": 0.3382,
+        "predicted_goals": 168.7,
+        "actual_goals": 171
+      }
+    }
+  }
+}
