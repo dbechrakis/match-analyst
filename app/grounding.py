@@ -31,7 +31,7 @@ NUMBER_WORD = re.compile(
 # Sentence ends skip initials ("O. Giroud") and decimals ("1.53") because they need a space after the dot.
 CLAUSE_SPLIT = re.compile(
     r"(?<!\b[A-Z])[.!?;:]\s+|,\s+|\s*\n\s*"
-    r"|\s+(?:vs\.?|versus|compared (?:to|with)|while|whereas|but|and|against)\s+",
+    r"|\s+(?:vs\.?|versus|compared (?:to|with)|than|while|whereas|but|and|against)\s+",
     re.IGNORECASE,
 )
 
