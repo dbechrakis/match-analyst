@@ -1,5 +1,0 @@
-{
-  "text": "England controlled the game with more passes and better pass accuracy, completing 577 passes (89% accurate) compared to Slovakia’s 337 (84% accurate). England’s pass share was 63%, showing greater ball dominance. Despite the 0-0 draw, England created significantly more high-quality chances, with a total xG of 1.78 compared to Slovakia’s 0.09. The top chances were in the 16th and 87th minutes, both with low xG values, and no goals were scored. Key players included J. Vardy, who had 3 shots with an xG of 0.48, and G. Cahill, with 2 shots and xG 0.27. Slovakia had only two shots, one of which was on target, with minimal xG. The match saw no goals despite England’s superior attacking output. The lack of conversion from chances suggests missed opportunities, especially in high-xG moments. Overall, England had better control and more chances, but failed to convert them into goals.",
-  "model": "qwen3-4b-instruct-2507",
-  "created_at": "2026-12-08 16:48 UTC"
-}
