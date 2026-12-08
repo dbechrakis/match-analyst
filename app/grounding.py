@@ -98,8 +98,10 @@ def _fact_entities(facts_text, team_names, roster):
     """Map each team and each player in the facts to the numbers on the fact lines that name them."""
     lines = facts_text.splitlines()
     fact_words = set(WORD.findall(facts_text))
-    players = {w for w in fact_words if w in roster}
     teams = {t for t in team_names if t and t in facts_text}
+    # "Ireland" in "Northern Ireland" is part of a team name, even though a player has that surname
+    team_words = {w for t in teams for w in WORD.findall(t)}
+    players = {w for w in fact_words if w in roster and w not in team_words}
 
     def values(name, is_player):
         found = set()
