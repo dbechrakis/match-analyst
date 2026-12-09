@@ -29,8 +29,8 @@ The version submitted for grading is the git tag `v1.0-submission`; see "Changes
 | Result (details in `evals/EVALUATION.md`) | v1.0 (submitted) | v1.1 |
 |---|---|---|
 | Full reports that pass the grounding check | 0 of 3 | 3 of 3 |
-| Answers to questions that pass the grounding check | 8 of 10 | 10 of 10 |
-| Euro 2016 reports stored after the check | - | 51 of 51 |
+| Answers to questions that pass the grounding check | 8 of 10 | 9 of 10 |
+| Euro 2016 reports stored after the check | - | 50 of 51 |
 | xG model, test AUC (v1.1 adds whether the shot was a header) | 0.763 | 0.779 |
 
 ## What you need
@@ -189,6 +189,10 @@ Container" uses `.devcontainer/devcontainer.json`. New packages go into `require
   artifact cannot drift apart.
 - **Best chance stated by code**: the facts name the chance with the highest xG, or the tie when two chances
   have the same value, so the model no longer calls one of two equal chances "the highest".
+- **Every goal stated by code**: the facts list each goal with scorer and minute, and the goals that are not
+  shots in the data (penalties, own goals), so the model no longer counts goals from the top shooters.
+- **A rewrite keeps the form of the task**: a rejected answer is rewritten as an answer to the same question,
+  a rejected report as an analysis.
 - **Page tests** (`tests/test_app.py`): Streamlit's AppTest runs the page headless and checks that export stays
   locked until the check passes, a name is given and the box is ticked, and that an injected question is
   blocked before the model. They run in CI with the other tests.
