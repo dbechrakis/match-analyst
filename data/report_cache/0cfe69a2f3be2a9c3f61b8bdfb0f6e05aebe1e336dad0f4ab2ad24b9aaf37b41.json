@@ -1,5 +1,0 @@
-{
-  "text": "Spain had 536 passes and 86% accuracy, Italy had 349 passes and 82% accuracy. Spain’s pass share was 61%, Italy’s was 39%. Italy had 10 shots (6 on target), xG 1.61; Spain had 13 shots (5 on target), xG 1.18. Italy’s xG was 0.43 higher than Spain’s. Italy scored two goals: one from Chiellini (xG 0.46 at minute 32), one from Pellè (xG 0.34 at minute 90). Pellè had 3 shots, xG 0.59, 1 goal. Chiellini had 1 shot, xG 0.46, 1 goal. Piqué had 3 shots, xG 0.39, 0 goals. Aduriz had 2 shots, xG 0.30, 0 goals. Spain had one on-target shot, Italy had one more. Italy had more xG and converted better.",
-  "model": "qwen3-4b-instruct-2507",
-  "created_at": "2026-12-08 19:20 UTC"
-}
