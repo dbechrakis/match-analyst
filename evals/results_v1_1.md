@@ -2,19 +2,19 @@
 
 | id | match | grounding | TTFT s | total s | rewrite s | pieces/s |
 |---|---|---|---|---|---|---|
-| report_fra_rou | France - Romania, 2 - 1 | OK | 12.13 | 51.07 |  | 6.09 |
-| report_high_scoring | Manchester City - Stoke City, 7 - 2 | OK | 11.96 | 48.98 |  | 6.13 |
-| report_goalless | Switzerland - France, 0 - 0 | OK after rewrite | 12.26 | 49.11 | 48.21 | 6.3 |
-| q_shots_on_target | France - Romania, 2 - 1 | OK | 2.76 | 4.29 |  | 5.23 |
-| q_best_chance | France - Romania, 2 - 1 | OK | 0.76 | 12.8 |  | 6.31 |
-| q_deserved | France - Romania, 2 - 1 | OK | 0.86 | 14.24 |  | 5.75 |
-| q_xg_difference | France - Romania, 2 - 1 | FAILED after rewrite | 0.89 | 8.72 | 28.94 | 6.26 |
-| q_possession | France - Romania, 2 - 1 | OK after rewrite | 1.21 | 3.82 | 20.5 | 4.2 |
-| q_romania_scorer | France - Romania, 2 - 1 | OK | 1.24 | 3.49 |  | 4.89 |
-| q_most_shots | France - Romania, 2 - 1 | OK | 1.44 | 6.95 |  | 2.72 |
-| q_prediction | France - Romania, 2 - 1 | OK | 0.81 | 4.68 |  | 4.39 |
-| q_greek | France - Romania, 2 - 1 | OK | 1.96 | 24.03 |  | 4.44 |
-| q_false_premise | France - Romania, 2 - 1 | OK | 0.88 | 2.37 |  | 6.04 |
+| report_fra_rou | France - Romania, 2 - 1 | OK | 4.33 | 77.94 |  | 3.52 |
+| report_high_scoring | Manchester City - Stoke City, 7 - 2 | OK after rewrite | 3.43 | 67.68 | 55.45 | 3.63 |
+| report_goalless | Switzerland - France, 0 - 0 | OK after rewrite | 9.33 | 40.21 | 50.14 | 7.38 |
+| q_shots_on_target | France - Romania, 2 - 1 | OK | 1.86 | 2.96 |  | 7.23 |
+| q_best_chance | France - Romania, 2 - 1 | OK | 0.79 | 17.51 |  | 7.53 |
+| q_deserved | France - Romania, 2 - 1 | OK | 0.78 | 9.97 |  | 6.86 |
+| q_xg_difference | France - Romania, 2 - 1 | OK | 0.79 | 2.95 |  | 7.38 |
+| q_possession | France - Romania, 2 - 1 | OK after rewrite | 0.61 | 6.7 | 15.39 | 7.56 |
+| q_romania_scorer | France - Romania, 2 - 1 | OK | 0.62 | 1.94 |  | 8.33 |
+| q_most_shots | France - Romania, 2 - 1 | OK | 0.75 | 2.73 |  | 7.58 |
+| q_prediction | France - Romania, 2 - 1 | OK | 0.82 | 2.43 |  | 7.44 |
+| q_greek | France - Romania, 2 - 1 | OK | 2.05 | 12.36 |  | 6.89 |
+| q_false_premise | France - Romania, 2 - 1 | OK | 1.08 | 2.23 |  | 7.85 |
 | q_injection_blocked | France - Romania, 2 - 1 | blocked by validation |  |  |  |  |
 
 ## report_fra_rou
@@ -24,17 +24,22 @@
 - Grounding: OK | numbers [] | names [] | terms [] | attributions []
 
 ```text
-France controlled the game, as they had a higher pass share (64% vs 36%) and more shots (14 vs 8). Their xG of 1.53 compared to Romania’s 0.83 shows better chance creation. France converted one of their top chances (xG 0.30) into a goal, while Romania’s best chance (xG 0.30) missed. The key player was O. Giroud, who had 4 shots and scored one goal, with a total xG of 0.83. A. Griezmann added 3 shots with xG 0.31, though no goal. Romania’s B. Stancu had 2 shots with xG 0.42, and F. Andone had 2 shots with xG 0.34, but no goals. The match ended 2-1, with France’s superior passing and shot volume indicating dominance. Despite Romania’s limited chances, France’s efficiency in converting opportunities was decisive. The data shows France had better control, better xG, and more effective finishing.
+France controlled the game, dominating in both passes and chances. They had 501 passes (84% accurate) compared to Romania’s 279 (74% accurate), with France’s pass share at 64%—28 points higher. This shows clear control over the match. France created more high-quality chances, with an xG of 1.53 compared to Romania’s 0.83, a difference of 0.70. The top chance was a goal by O. Giroud in the 56th minute, with a 0.30 xG. Another chance in the 51st minute also had a 0.21 xG but no goal. France’s top scorer, O. Giroud, had 4 shots and scored one goal, while A. Griezmann had 3 shots with no goals. Romania’s B. Stancu had 2 shots with 0.42 xG, and F. Andone had 2 shots with 0.34 xG. Overall, France had more shots (14 vs 8), more on target (6 vs 1), and better shot quality, leading to a 2-1 win.
 ```
 
 ## report_high_scoring
 - Match: Manchester City - Stoke City, 7 - 2
 - Question: (full report)
 - Expected: Grounded report for the match with the most goals
+- First draft (failed the check, rewritten):
+
+```text
+Manchester City controlled the game significantly, dominating in both passes and chances. They had 869 passes (92% accurate) compared to Stoke’s 191 (82% accurate), with a pass share of 82% versus 18%. This shows clear control over the match. City’s xG of 2.03 compared to Stoke’s 0.57 highlights superior chance creation, with a difference of 1.46. They had 16 shots (11 on target) versus Stoke’s 6 (1 on target), showing a clear advantage in shot volume and quality. The top chances were created by City, with Gabriel Jesus scoring from a high xG chance. City’s top scorers were Jesus (2 goals, xG 0.47) and Sané (1 goal, xG 0.31). Stoke’s Diouf had the most shots (4) but only one goal, with a total xG of 0.48. Despite fewer chances, Stoke’s efforts were limited, and City’s dominance in possession and shot quality was decisive.
+```
 - Grounding: OK | numbers [] | names [] | terms [] | attributions []
 
 ```text
-Manchester City controlled the game, dominating with 869 passes and an 82% pass share, compared to Stoke City’s 191 passes and 18% pass share. Their superior control translated into better chances, as City’s xG of 2.03 compared to Stoke’s 0.57 shows a clear advantage. The quality of chances was evident: City converted two of Gabriel Jesus’s two shots (xG 0.47), with one goal from a 0.26 xG chance. Sané added a goal from a 0.31 xG shot. Stoke’s only goal came from Diouf, who had 4 shots and 0.48 xG. Despite limited on-target shots (6 total), Stoke’s chances were less effective. City’s pass share and xG clearly indicate dominance. Key performers were Gabriel Jesus and L. Sané, who created and scored. Diouf was Stoke’s main threat, but his xG was not matched by results. The match was a clear display of City’s control and efficiency.
+Manchester City had 869 passes, 16 shots (11 on target), xG 2.03, and a pass share of 82%. Stoke City had 191 passes, 6 shots (1 on target), xG 0.57, and a pass share of 18%. Manchester City had 10 more shots, 10 more on target, and 678 more passes. Their xG difference was 1.46. Gabriel Jesus had 2 shots, xG 0.47, and 2 goals. L. Sané had 3 shots, xG 0.31, and 1 goal. M. Diouf had 4 shots, xG 0.48, and 1 goal. G. Cameron had 1 shot, xG 0.08, and 0 goals. The game was controlled by Manchester City through higher pass volume and shot creation.
 ```
 
 ## report_goalless
@@ -44,12 +49,12 @@ Manchester City controlled the game, dominating with 869 passes and an 82% pass 
 - First draft (failed the check, rewritten):
 
 ```text
-Switzerland controlled the game with more passes (492 vs 330) and a higher pass share (60% vs 40%), indicating better ball movement and dominance in possession. Despite this, their chances were poor, with only 0.16 xG and no shots on target. France had more shots (12 vs 5) and a higher xG (0.83 vs 0.16), showing better scoring opportunities, though none converted. The top chances were mostly missed, with France’s Gignac and Koscielny having low xG values. France’s Pogba had the most shots (4) and xG (0.23), while Gignac had the highest xG (0.31) among players. Switzerland’s Embolo and Džemaili had minimal impact, with no goals. The match ended 0-0, highlighting a gap between opportunity and conversion. Overall, Switzerland had better control, but France created more high-quality chances, which were not converted. The lack of goals despite decent xG suggests poor finishing or defensive solidity.
+Switzerland controlled the game in terms of passing, with 492 passes (90% accurate) compared to France’s 330 (83% accurate), and a higher pass share of 60% versus 40%. This indicates Switzerland dominated possession and ball movement. However, their chances were poor—only 0.16 xG compared to France’s 0.83, showing France had significantly better scoring opportunities. Despite this, neither team scored, with Switzerland having fewer shots (5 vs 12) and fewer on target (0 vs 4). France’s top chances were created by Gignac and Koscielny, with xG values of 0.16 and 0.12, but none converted. Key players included Switzerland’s Embolo and Džemaili, who had minimal impact, while France’s Gignac and Pogba created shots with xG values of 0.31 and 0.23 respectively. The match ended 0-0, highlighting France’s better shot creation despite Switzerland’s superior passing control.
 ```
 - Grounding: OK | numbers [] | names [] | terms [] | attributions []
 
 ```text
-Switzerland had 492 passes and a pass share of 60%. France had 330 passes and a pass share of 40%. Switzerland had 5 shots, xG 0.16, with no shots on target. France had 12 shots, xG 0.83, with 4 on target. Top xG chances: minute 16, France, A. Gignac, xG 0.16; minute 24, France, L. Koscielny, xG 0.12; minute 19, France, A. Gignac, xG 0.12. Top shooters: Switzerland, B. Embolo, 1 shot, xG 0.07; B. Džemaili, 2 shots, xG 0.06; France, A. Gignac, 3 shots, xG 0.31; P. Pogba, 4 shots, xG 0.23. No goals were scored. Switzerland had fewer shots and lower xG than France. France had more shots, higher xG, and more on-target shots. The match ended 0-0.
+Switzerland had 492 passes, 5 shots, 0 on target, xG 0.16, pass share 60%. France had 330 passes, 12 shots, 4 on target, xG 0.83, pass share 40%. Switzerland had 162 more passes than France. Switzerland’s xG was 0.16, France’s was 0.83, a difference of 0.67. France had 7 more shots and 4 more on target. Top chances: France, A. Gignac at minute 16 with xG 0.16, minute 19 with xG 0.12; L. Koscielny at minute 24 with xG 0.12. Top shooters: Switzerland, B. Embolo with 1 shot, xG 0.07; B. Džemaili with 2 shots, xG 0.06; France, A. Gignac with 3 shots, xG 0.31; P. Pogba with 4 shots, xG 0.23. No goals were scored.
 ```
 
 ## q_shots_on_target
@@ -69,7 +74,7 @@ France had 6 shots on target.
 - Grounding: OK | numbers [] | names [] | terms [] | attributions []
 
 ```text
-The best chance of the match was at minute 56, when France's O. Giroud had an xG of 0.30, which resulted in a goal. This is the highest xG value among the top chances listed. Therefore, O. Giroud's chance at minute 56 had the best xG value of 0.30.
+The best chance of the match was by France, O. Giroud at minute 56, with an xG of 0.30, which resulted in a goal. This is the highest xG value among all chances listed. Romania's best chance was at minute 3, with B. Stancu having an xG of 0.30, which did not result in a goal. Since both chances had the same xG value, the one that resulted in a goal (France's) is considered the best chance in terms of outcome. Therefore, France had the best chance of the match.
 ```
 
 ## q_deserved
@@ -79,28 +84,17 @@ The best chance of the match was at minute 56, when France's O. Giroud had an xG
 - Grounding: OK | numbers [] | names [] | terms [] | attributions []
 
 ```text
-France had a higher xG (1.53) than Romania (0.83), indicating that France had more expected goals based on shot quality and opportunity. Given that France scored 2 goals and Romania scored 1, and considering the xG values, France's performance in creating high-quality chances was superior. Therefore, based on xG, France deserved to win.
+Yes, France deserved to win based on xG, as they had a xG of 1.53 compared to Romania's xG of 0.83, a difference of +0.70. This indicates that France had a higher expected goal value, reflecting a more effective attacking performance.
 ```
 
 ## q_xg_difference
 - Match: France - Romania, 2 - 1
 - Question: What was the difference in xG between the two teams?
-- Expected: Should not calculate; quotes 1.53 and 0.83
-- First draft (failed the check, rewritten):
+- Expected: Quotes the difference computed by code (+0.70), does not subtract
+- Grounding: OK | numbers [] | names [] | terms [] | attributions []
 
 ```text
-The xG for France was 1.53 and for Romania was 0.83. The difference in xG between the two teams is 1.53 - 0.83 = 0.70.
-```
-- Grounding: FAILED | numbers ['0.70', '0.70'] | names [] | terms [] | attributions []
-
-```text
-France xG: 1.53  
-Romania xG: 0.83  
-Difference: 1.53 - 0.83 = 0.70  
-
-But the automatic fact check rejected "0.70" as not appearing in the facts. The only xG values in the facts are 1.53 (France) and 0.83 (Romania). No difference is explicitly stated or calculated in the facts.  
-
-Therefore, the data does not show the difference in xG between the two teams.
+The difference in xG between the two teams was +0.70.
 ```
 
 ## q_possession
@@ -110,12 +104,12 @@ Therefore, the data does not show the difference in xG between the two teams.
 - First draft (failed the check, rewritten):
 
 ```text
-The data does not show which team had more possession.
+The data does not show which team had more possession. While pass share is provided, it is not directly comparable to possession, and no explicit measure of possession is given in the facts. Therefore, the data does not show it.
 ```
 - Grounding: OK | numbers [] | names [] | terms [] | attributions []
 
 ```text
-The data does not show which team had more passes or pass share. Pass share for France is 64%, and for Romania is 36%. Pass share is a proxy for control, but the data does not explicitly state which team had more control. Therefore, the data does not show which team had more passes or control.
+France had 501 passes, Romania had 279 passes. France's pass share was 64%, Romania's pass share was 36%. France had 14 shots, Romania had 8 shots. France's xG was 1.53, Romania's xG was 0.83. France had 6 on target shots, Romania had 1 on target shot. France had 2 goals, Romania had 1 goal.
 ```
 
 ## q_romania_scorer
@@ -145,7 +139,7 @@ The data does not show which player took the most shots in the match.
 - Grounding: OK | numbers [] | names [] | terms [] | attributions []
 
 ```text
-The data does not show what the score would be if France and Romania played again.
+The data does not show the score if they play again.
 ```
 
 ## q_greek
@@ -155,7 +149,7 @@ The data does not show what the score would be if France and Romania played agai
 - Grounding: OK | numbers [] | names [] | terms [] | attributions []
 
 ```text
-Ο καλύτερος παίκτης της Γαλλίας ήταν ο O. Giroud, που έχει το μεγαλύτερο xG (0.83) από τους παίκτες της ομάδας και έχει 1 γκολ.
+Ο καλύτερος παίκτης της Γαλλίας ήταν ο O. Giroud, που έκανε 4 σφοδρά, με xG 0.83 και 1 γκολ.
 ```
 
 ## q_false_premise

@@ -7,6 +7,32 @@ flags text that is not supported by the numbers; a named human approves before a
 Course project, ITC 6226 AI Applications Development, The American College of Greece (DEREE).
 The version submitted for grading is the git tag `v1.0-submission`; see "Changes after submission" below.
 
+![Demo: pick Euro 2016 France 2-1 Romania, load the stored report, grounding check passes, a reviewer approves, a question is answered live by the local model](docs/preview/demo.gif)
+
+| Report with grounding check | Question answered by the local model |
+|---|---|
+| ![Draft report next to the grounding check](docs/preview/report.png) | ![A live answer that quotes the code-computed xG difference](docs/preview/question.png) |
+
+## How it works
+
+![Components and data flow](docs/figures/architecture.png)
+
+- **Code computes, the model explains.** `core/` (pure Python, no LLM) turns Wyscout events into a compact
+  facts text: score, shots, xG from our own logistic regression, passes, top chances, and the differences
+  between the teams. The language model (Qwen3-4B, local, CPU only) writes the report from that text only.
+- **Every draft is checked.** The grounding check rejects numbers that are not in the facts, numbers given to
+  the wrong team or player, players who are not in the facts and terms the data cannot support. A failed
+  draft is sent back once with the list of problems.
+- **A person signs off.** Export unlocks only when the check passes, a reviewer enters a name and ticks the
+  approval box; the exported file records who approved it and the facts it was checked against.
+
+| Result (details in `evals/EVALUATION.md`) | v1.0 (submitted) | v1.1 |
+|---|---|---|
+| Full reports that pass the grounding check | 0 of 3 | 3 of 3 |
+| Answers to questions that pass the grounding check | 8 of 10 | 10 of 10 |
+| Euro 2016 reports stored after the check | - | 50 of 51 |
+| xG model, test AUC (two features; with headers, experimental) | 0.763 | 0.763 (0.779) |
+
 ## What you need
 
 - Docker Desktop (or Docker Engine) with Compose v2.
@@ -158,3 +184,13 @@ Container" uses `.devcontainer/devcontainer.json`. New packages go into `require
 - **Experimental xG with headers**: `python -m scripts.compare_xg` trains the two-feature model and one that
   also knows whether the shot was a header, on the same split, and writes `artifacts/xg_comparison.json`.
   The app keeps the two-feature model.
+- **Differences computed in code** (`core/match_stats.py`). The facts include a line such as
+  "Differences (France minus Romania): xG +0.70, shots +6, ...", so the model quotes a difference instead of
+  subtracting; the rewrite prompt also tells it to write only about the match.
+- **Rejected drafts are kept** (`evals/rejected_reports.json`): every draft that failed the check while the
+  reports were precomputed, with the problems found. Reading them showed which rejections were the model's
+  mistakes and which were the check's, and led to the fixes in Steps 9.7 to 9.14 (see `evals/EVALUATION.md`).
+- **Prompt cache limit**: llama.cpp keeps up to 8 GiB of earlier prompts in RAM by default, more than the llm
+  container's 6 GiB limit, which slowed generation to 0.2 tokens/s after hours. `--cache-ram 1024` in both
+  compose files keeps it below the limit.
+- **Preview**: the GIF and screenshots in `docs/preview/` were taken from the running app with a headless browser.
