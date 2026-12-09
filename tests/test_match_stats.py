@@ -46,7 +46,7 @@ def test_top_chances_and_shooters_are_sorted_by_xg():
     f = match_facts(MATCH, _shots(), _events(), TEAMS, PLAYERS)
     assert [c["xg"] for c in f["top_chances"]] == [0.50, 0.25, 0.10]
     assert f["top_chances"][0]["player"] == "A. Striker" and f["top_chances"][0]["goal"] is True
-    assert f["home"]["top_shooters"][0] == {"player": "A. Striker", "shots": 2, "xg": 0.75, "goals": 1}
+    assert f["home"]["top_shooters"][0] == {"player": "A. Striker", "shots": 2, "xg": 0.75, "best": 0.50, "goals": 1}
 
 
 def test_unknown_player_and_no_passes_do_not_crash():
@@ -91,3 +91,9 @@ def test_goals_line_names_every_scorer_and_the_goals_outside_the_shots():
     goalless["home_score"] = goalless["away_score"] = 0
     text = facts_to_text(match_facts(goalless, _shots().assign(is_goal=0), _events(), TEAMS, PLAYERS))
     assert "Goals: Home FC 0, Away FC 0" in text
+
+
+def test_shooter_line_says_total_xg_and_best_single_chance():
+    text = facts_to_text(match_facts(MATCH, _shots(), _events(), TEAMS, PLAYERS))
+    assert "- Home FC, A. Striker: 2 shots, total xG 0.75 (best single chance 0.50), goals 1" in text
+    assert "- Away FC, C. Forward: 1 shot, xG 0.10, goals 0" in text
