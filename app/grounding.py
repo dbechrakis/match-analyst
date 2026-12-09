@@ -6,6 +6,13 @@ WORD = re.compile(r"[^\W\d_]+")
 MIN_SURNAME_LENGTH = 4
 # Concepts the dataset does not contain; the facts only have "pass share".
 UNSUPPORTED_TERMS = ("possession",)
+# "The data does not show which team had more possession" is the right answer to a question about it:
+# the term is allowed in a sentence that says the data or facts do not show it, and nowhere else.
+DATA_LACKS = re.compile(
+    r"\b(?:data|facts)\b.*\b(?:does\s+not|doesn't|do\s+not|don't|cannot|can't|can\s+not)\s+"
+    r"(?:show|contain|include|have|measure|record|determine|tell|give)\b",
+    re.IGNORECASE,
+)
 # Roster surnames that are also ordinary English words. Capitalised at the start of a sentence
 # ("Given that France...") they are words, not players; anywhere else they still count as names.
 COMMON_WORD_SURNAMES = {"Given", "Grant", "Long", "Rose", "Young"}
@@ -35,8 +42,13 @@ CLAUSE_SPLIT = re.compile(
     # "637 to 243": a range between two numbers belongs to both sides
     r"|(?<=[\d%])\s+to\s+(?=\d)"
     # "Their xG of 3.35 outpaced Wales' 0.48": the verb separates the two sides
-    r"|\s+(?:outpaced|outperformed|outshot|outscored|outnumbered|exceeded|surpassed|dwarfed)\s+",
+    r"|\s+(?:outpaced|outperformed|outshot|outscored|outnumbered|exceeded|surpassed|dwarfed|trailed|lagged)\s+",
     re.IGNORECASE,
+)
+# "more passes than Romania (501 vs 279)": a pair in brackets gives one number to each side in order,
+# which a clause cannot see. The numbers are still checked against the facts, only not attributed.
+BRACKET_PAIR = re.compile(
+    r"\(\s*[\d.]+%?\s*(?:vs\.?|versus|to|and|-|–)\s*[\d.]+%?\s*\)", re.IGNORECASE
 )
 SENTENCE = re.compile(r"(?<!\b[A-Z])[.!?]\s+|\s*\n\s*")
 
@@ -129,7 +141,7 @@ def _bad_attributions(text, facts_text, team_names, roster):
     teams, players = _fact_entities(facts_text, team_names, roster)
     bad = []
     # "Evans and Ward had xG 0.27 and 0.02 respectively": pairs by position, which a clause cannot see
-    sentences = [s for s in SENTENCE.split(text) if "respectively" not in s.lower()]
+    sentences = [BRACKET_PAIR.sub("", s) for s in SENTENCE.split(text) if "respectively" not in s.lower()]
     for clause in (c for s in sentences for c in CLAUSE_SPLIT.split(s)):
         if not clause or not clause.strip():
             continue
@@ -167,7 +179,11 @@ def check_grounding(text, facts_text, roster=(), team_names=()):
     fact_words = set(WORD.findall(facts_text))
     bad_names = sorted((text_words & set(roster)) - fact_words)
     lowered, facts_lowered = text.lower(), facts_text.lower()
-    bad_terms = [t for t in UNSUPPORTED_TERMS if t in lowered and t not in facts_lowered]
+    sentences_with = lambda term: [s for s in SENTENCE.split(text) if term in s.lower()]  # noqa: E731
+    bad_terms = [
+        t for t in UNSUPPORTED_TERMS
+        if t in lowered and t not in facts_lowered and not all(DATA_LACKS.search(s) for s in sentences_with(t))
+    ]
     # Attribution only for numbers that exist somewhere in the facts; the others are already bad_numbers.
     attributions = [
         a for a in _bad_attributions(text, facts_text, team_names, roster)
