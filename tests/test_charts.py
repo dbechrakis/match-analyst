@@ -4,7 +4,7 @@ import pytest
 
 from core.charts import cumulative_xg, match_shots, shot_map, xg_timeline
 from core.data import shot_features
-from core.xg_model import fit
+from core.xg_model import FEATURES_V1, fit
 
 HOME = (1, "Home FC")
 AWAY = (2, "Away FC")
@@ -17,7 +17,7 @@ def model():
     y = rng.uniform(10, 90, 2000)
     distance, angle = shot_features(x, y)
     goals = rng.random(2000) < np.exp(-distance / 10) * 0.6
-    return fit(pd.DataFrame({"distance": distance, "angle": angle, "is_goal": goals.astype(int)}))
+    return fit(pd.DataFrame({"distance": distance, "angle": angle, "is_goal": goals.astype(int)}), FEATURES_V1)
 
 
 @pytest.fixture
