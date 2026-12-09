@@ -1,5 +1,0 @@
-{
-  "text": "Sweden and Belgium shared equal control of the game, with both teams making 364 and 365 passes respectively, and both having a pass share of 50%. However, Belgium had a higher xG (1.37) compared to Sweden’s 0.84, indicating better overall chance creation. Despite this, Sweden had fewer shots (9 vs 20) and fewer on-target shots (3 vs 8), showing Belgium created more scoring opportunities. The quality of chances was better in Belgium, with R. Lukaku and C. Benteke creating notable xG moments. Sweden’s best chance came at minute 4, with M. Berg scoring 0.28 xG, but no goal was scored. Belgium’s top chances were at minute 63 and 90, with Lukaku and Benteke both having low xG values. Key players included M. Berg and Z. Ibrahimović in Sweden, and R. Lukaku and C. Benteke in Belgium. Though Belgium had more shots and better xG, Sweden’s pass accuracy (82% vs 79%) suggests tighter ball control. The final score of 0–1 reflects Belgium’s superior chance creation, despite equal pass share.",
-  "model": "qwen3-4b-instruct-2507",
-  "created_at": "2026-12-09 20:38 UTC"
-}
