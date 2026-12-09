@@ -19,7 +19,7 @@ def _top_shooters(team_id, shots, player_names, n=2):
     if team_shots.empty:
         return []
     grouped = team_shots.groupby("player_id").agg(
-        shots=("xg", "size"), xg=("xg", "sum"), goals=("is_goal", "sum")
+        shots=("xg", "size"), xg=("xg", "sum"), best=("xg", "max"), goals=("is_goal", "sum")
     )
     top = grouped.sort_values("xg", ascending=False).head(n)
     return [
@@ -27,6 +27,7 @@ def _top_shooters(team_id, shots, player_names, n=2):
             "player": player_names.get(pid, UNKNOWN),
             "shots": int(row["shots"]),
             "xg": round(float(row["xg"]), 2),
+            "best": round(float(row["best"]), 2),
             "goals": int(row["goals"]),
         }
         for pid, row in top.iterrows()
@@ -143,8 +144,11 @@ def facts_to_text(facts):
     lines.append("Top shooters by xG:")
     for side in (home, away):
         for s in side["top_shooters"]:
-            lines.append(
-                f"- {side['name']}, {s['player']}: {s['shots']} shots, xG {s['xg']:.2f}, goals {s['goals']}"
-            )
+            # "total xG" and the best single chance, so the sum is not read as one chance
+            if s["shots"] == 1:
+                xg = f"1 shot, xG {s['xg']:.2f}"
+            else:
+                xg = f"{s['shots']} shots, total xG {s['xg']:.2f} (best single chance {s['best']:.2f})"
+            lines.append(f"- {side['name']}, {s['player']}: {xg}, goals {s['goals']}")
     lines.append("Note: penalties and own goals are not in the shot and xG data, so shot goals can be below the final score.")
     return "\n".join(lines)
