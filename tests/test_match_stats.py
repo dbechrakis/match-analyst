@@ -69,3 +69,12 @@ def test_differences_are_computed_in_code_and_written_with_a_sign():
     text = facts_to_text(f)
     assert ("Differences (Home FC minus Away FC): xG +0.70, shots +2, on target +2, passes +2, "
             "pass share +50 points") in text
+
+
+def test_best_chance_is_stated_by_code_including_a_tie():
+    f = match_facts(MATCH, _shots(), _events(), TEAMS, PLAYERS)
+    assert "Best chance by xG: A. Striker (Home FC), minute 12, xG 0.50" in facts_to_text(f)
+    tied = _shots().assign(xg=[0.50, 0.25, 0.05, 0.50])
+    text = facts_to_text(match_facts(MATCH, tied, _events(), TEAMS, PLAYERS))
+    assert ("Best chance by xG: a tie at xG 0.50 between A. Striker (Home FC, minute 12) "
+            "and C. Forward (Away FC, minute 30)") in text

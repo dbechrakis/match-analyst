@@ -52,7 +52,7 @@ def match_facts(match, shots, events, team_names, player_names):
     away["pass_share"] = 100 - home["pass_share"] if total_passes else 0
 
     id_to_side = {home_id: home["name"], away_id: away["name"]}
-    chances = shots.sort_values("xg", ascending=False).head(3)
+    chances = shots.sort_values("xg", ascending=False, kind="stable").head(3)  # ties keep minute order
     top_chances = [
         {
             "minute": int(row["minute"]),
@@ -78,6 +78,8 @@ def match_facts(match, shots, events, team_names, player_names):
         "away": away,
         "differences": differences,
         "top_chances": top_chances,
+        # every top chance with the highest xG (after rounding), so a tie is stated by code, not judged by the model
+        "best_chances": [c for c in top_chances if c["xg"] == top_chances[0]["xg"]] if top_chances else [],
     }
 
 
@@ -99,6 +101,13 @@ def facts_to_text(facts):
         f"Differences ({home['name']} minus {away['name']}): xG {d['xg']:+.2f}, shots {d['shots']:+d}, "
         f"on target {d['on_target']:+d}, passes {d['passes']:+d}, pass share {d['pass_share']:+d} points"
     )
+    best = facts["best_chances"]
+    if len(best) == 1:
+        c = best[0]
+        lines.append(f"Best chance by xG: {c['player']} ({c['team']}), minute {c['minute']}, xG {c['xg']:.2f}")
+    elif best:
+        names = " and ".join(f"{c['player']} ({c['team']}, minute {c['minute']})" for c in best)
+        lines.append(f"Best chance by xG: a tie at xG {best[0]['xg']:.2f} between {names}")
     lines.append("Top chances by xG:")
     for c in facts["top_chances"]:
         outcome = "goal" if c["goal"] else "no goal"
