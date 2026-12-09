@@ -78,3 +78,16 @@ def test_best_chance_is_stated_by_code_including_a_tie():
     text = facts_to_text(match_facts(MATCH, tied, _events(), TEAMS, PLAYERS))
     assert ("Best chance by xG: a tie at xG 0.50 between A. Striker (Home FC, minute 12) "
             "and C. Forward (Away FC, minute 30)") in text
+
+
+def test_goals_line_names_every_scorer_and_the_goals_outside_the_shots():
+    shots = _shots().assign(is_goal=[1, 1, 0, 0])
+    text = facts_to_text(match_facts(MATCH, shots, _events(), TEAMS, PLAYERS))
+    assert ("Goals: Home FC 2 (A. Striker 2 goals (minutes 12, 57)), "
+            "Away FC 1 (1 goal not in the shot data (penalty or own goal))") in text
+    text = facts_to_text(match_facts(MATCH, _shots(), _events(), TEAMS, PLAYERS))
+    assert "Goals: Home FC 2 (A. Striker minute 12; 1 goal not in the shot data (penalty or own goal))" in text
+    goalless = MATCH.copy()
+    goalless["home_score"] = goalless["away_score"] = 0
+    text = facts_to_text(match_facts(goalless, _shots().assign(is_goal=0), _events(), TEAMS, PLAYERS))
+    assert "Goals: Home FC 0, Away FC 0" in text

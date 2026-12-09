@@ -33,6 +33,28 @@ def _top_shooters(team_id, shots, player_names, n=2):
     ]
 
 
+def _scorers(team_id, shots, player_names):
+    """[(player, [minutes])] for every goal scored from a shot, in the order of the first goal."""
+    goals = shots[(shots["team_id"] == team_id) & (shots["is_goal"] == 1)].sort_values("minute", kind="stable")
+    scorers = {}
+    for _, row in goals.iterrows():
+        scorers.setdefault(player_names.get(int(row["player_id"]), UNKNOWN), []).append(int(row["minute"]))
+    return list(scorers.items())
+
+
+def _goals_text(side):
+    parts = []
+    for player, minutes in side["scorers"]:
+        if len(minutes) == 1:
+            parts.append(f"{player} minute {minutes[0]}")
+        else:
+            parts.append(f"{player} {len(minutes)} goals (minutes {', '.join(map(str, minutes))})")
+    if side["goals_outside_shots"]:
+        n = side["goals_outside_shots"]
+        parts.append(f"{n} goal{'s' if n > 1 else ''} not in the shot data (penalty or own goal)")
+    return f"{side['name']} {side['score']}" + (f" ({'; '.join(parts)})" if parts else "")
+
+
 def match_facts(match, shots, events, team_names, player_names):
     """Every number the LLM may mention, computed in code.
 
@@ -71,6 +93,10 @@ def match_facts(match, shots, events, team_names, player_names):
         "passes": home["passes"] - away["passes"],
         "pass_share": home["pass_share"] - away["pass_share"],
     }
+    for side, team_id in ((home, home_id), (away, away_id)):
+        side["scorers"] = _scorers(team_id, shots, player_names)
+        # goals in the score that are not shots in the data (penalties, own goals)
+        side["goals_outside_shots"] = max(0, side["score"] - sum(len(m) for _, m in side["scorers"]))
     return {
         "competition": str(match["competition"]).replace("_", " "),
         "date": str(match["date_utc"]).split(" ")[0],
@@ -97,6 +123,8 @@ def facts_to_text(facts):
             f"pass share {side['pass_share']}%"
         )
     d = facts["differences"]
+    # every goal named by code, so the model does not count goals from the shooter lines below
+    lines.append(f"Goals: {_goals_text(home)}, {_goals_text(away)}")
     lines.append(
         f"Differences ({home['name']} minus {away['name']}): xG {d['xg']:+.2f}, shots {d['shots']:+d}, "
         f"on target {d['on_target']:+d}, passes {d['passes']:+d}, pass share {d['pass_share']:+d} points"
