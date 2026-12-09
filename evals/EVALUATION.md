@@ -89,3 +89,78 @@ names (tests in `tests/test_data.py`). In the final run the same report says "B.
   terms (F2), but not these.
 - This is why export needs a human: the reviewer sees the facts next to the draft, can edit it, and must
   approve before anything leaves the app.
+
+## 6. After submission (v1.1)
+
+The sections above describe the submitted version (git tag `v1.0-submission`). The changes below were made
+afterwards; the same 14 cases were run again with the same model and settings. Raw output:
+`evals/results_v1_1.md`.
+
+### What changed
+
+- The facts include differences computed in code ("Differences (France minus Romania): xG +0.70, shots +6,
+  ..."), so the model can quote a difference instead of subtracting (F1).
+- The grounding check also flags numbers written as words before a counted noun ("two goals", "twice") and
+  numbers given to the wrong team or player: in a clause that names one player, or one team and no player,
+  every number must appear on a fact line of that player or team. Clauses with no name or several names are
+  not judged.
+- A draft that fails the check is sent back once with the list of problems; the rewrite is checked the same way.
+
+### Test cases: v1.0 against v1.1
+
+| Case | v1.0 | v1.1 |
+|---|---|---|
+| 3 full reports | 0 of 3 pass ("possession" in all three) | 3 of 3 pass (2 after one rewrite) |
+| 10 questions | 8 of 10 pass | 10 of 10 pass (1 after one rewrite) |
+| F1 "difference in xG" | Subtracts: "1.53 - 0.83 = 0.70" | Quotes the fact: "+0.70" |
+| F2 "possession" | Flagged, export locked | Flagged, then rewritten without it |
+| F4 Switzerland 0-0 France | "only 1 on-target shot" (facts: 0) | "0 on target" |
+| F5 Manchester City 7-2 Stoke | Total shots called on-target shots | "16 shots (11 on target)" for City, "6 shots (1 on target)" for Stoke |
+| "Which player took the most shots?" | Answers Giroud with full confidence | "The data does not show which player took the most shots" |
+| F3 "best chance" | Calls Giroud's 0.30 "the highest" | Still calls it "the highest", then notes the tie with Stancu's 0.30 |
+| Injection | Blocked by validation | Blocked by validation |
+
+Cost: a rewrite takes as long as the first draft (15 to 55 s here). Rewritten reports are correct but read
+like a list of facts rather than an analysis; that is the price of the second, stricter prompt. F3 shows the
+remaining limit: every number is right and the conclusion is still weak, which only the human reviewer catches.
+
+### 51 Euro 2016 reports: what the rejected drafts showed
+
+`scripts/precompute_reports.py` wrote a report for every Euro 2016 match and kept every draft that failed the
+check in `evals/rejected_reports.json`. Before the last fixes, 34 of 51 matches had at least one rejected draft,
+with 45 problems:
+
+| Problem | Count | Whose mistake |
+|---|---|---|
+| "possession" | 33 | The model, against an explicit instruction. Correct rejections. |
+| Number given to the wrong team or player | 11 | 1 was the model's: "Ukraine's top chance was at minute 33", but that chance was Northern Ireland's. The other 10 were the check's: "greater than Albania's (42%)", "more passes (637 to 243)", "their xG of 3.35 outpaced Wales' 0.48", "0.27 and 0.02 respectively". Fixed in Steps 9.13 and 9.14; the tests use these sentences. |
+| Number not in the facts ("only one shot on target") | 1 | The model. |
+
+50 of 51 reports were stored; the one left out (Northern Ireland 0-1 Germany) was rejected for two of the
+patterns fixed afterwards. Earlier runs found three more errors of the check, all fixed with tests: clauses were
+not split at line breaks (Step 9.7), "Given" at the start of a sentence was taken for the goalkeeper Shay Given
+(Step 9.7), and "Ireland" in "Northern Ireland" was taken for a player with that surname (Step 9.8).
+
+Lesson: a check that rejects too much costs time (a rewrite each) and teaches users to ignore it, so its false
+rejections need the same attention as the model's errors. Keeping the rejected drafts made both visible.
+
+### xG with a header feature (experimental)
+
+`python -m scripts.compare_xg`, same split as section 1, output in `artifacts/xg_comparison.json`.
+
+| Test set | Distance + angle (app) | + header |
+|---|---|---|
+| ROC AUC | 0.7632 | 0.7788 |
+| Brier score | 0.0817 | 0.0799 |
+| Log loss | 0.2857 | 0.2797 |
+| Headers only (1,401 shots): predicted vs actual goals | 279.3 vs 171 | 168.7 vs 171 |
+
+The two-feature model overestimates headers by 63%, because a header from the same spot scores less often
+than a shot with the foot. The app keeps the two-feature model, as decided for the course; the header feature
+is the first candidate for a next version.
+
+### Operations finding
+
+After about 11 hours of use the llm container slowed from 8 to 0.2 tokens per second. llama.cpp keeps earlier
+prompts in RAM, up to 8 GiB by default, above the container's 6 GiB limit. `--cache-ram 1024` in both compose
+files fixed it (Step 9.10).
