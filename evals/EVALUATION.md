@@ -118,10 +118,10 @@ the numbers in the v1.1 answers differ from v1.0 (France 1.34 xG instead of 1.53
 
 | Case | v1.0 | v1.1 |
 |---|---|---|
-| 3 full reports | 0 of 3 pass ("possession" in all three) | 3 of 3 pass (all after one rewrite) |
-| 10 questions | 8 of 10 pass | 9 of 10 pass; "possession" fails after the rewrite (below) |
+| 3 full reports | 0 of 3 pass ("possession" in all three) | 3 of 3 pass (2 after one rewrite) |
+| 10 questions | 8 of 10 pass | 10 of 10 pass (1 after one rewrite) |
 | F1 "difference in xG" | Subtracts: "1.53 - 0.83 = 0.70" | Quotes the fact: "+0.55 (France minus Romania)" |
-| F2 "possession" | Flagged, export locked | Flagged; the rewrite gives the right answer but is flagged again (below) |
+| F2 "possession" | Flagged, export locked | First answer flagged; the rewrite answers with pass share and says the data does not show possession |
 | F3 "best chance" | Calls one of two equal 0.30 chances "the highest" | Names the chance the facts give as best (Stancu, 0.40) |
 | F5 Manchester City 7-2 Stoke | Total shots called on-target shots | "16 shots (11 on target)" for City, "6 shots (1 on target)" for Stoke |
 | "Which player took the most shots?" | Answers Giroud with full confidence | "The data does not show which player took the most shots" |
@@ -130,21 +130,28 @@ the numbers in the v1.1 answers differ from v1.0 (France 1.34 xG instead of 1.53
 
 Cost: a rewrite takes about as long as the first draft (9 to 33 s here).
 
-The one failure is a correct answer rejected by the check. The rewrite of "Which team had more possession?"
+The possession case shows how the rewrite and the check were tuned together. In the run before Step 9.29 it was
+the one failure, a correct answer rejected by the check. The rewrite of "Which team had more possession?"
 reads: "France had more passes than Romania (501 vs 279). France's pass share was 64% compared to Romania's
 36%. The data does not show which team had more possession." That is the expected answer, but it repeats the
 banned word to say the data does not show it, and "more passes than Romania (501 vs 279)" gives 501 to Romania
 under the clause rule. The export stays locked and the reviewer can edit the draft. In an earlier v1.1 run,
 before Step 9.24, the rewrite avoided the word but turned into a short report that no longer answered the
-question; the question-specific rewrite fixed that and exposed these two limits of the check.
+question; the question-specific rewrite fixed that and exposed these two limits of the check. Step 9.29
+allows the term only in a sentence that says the data or the facts do not show it ("France dominated
+possession" is still flagged, as is the first answer here: "does not equate to possession"), and leaves a
+pair in brackets such as "(501 vs 279)" out of attribution; its numbers are still checked against the facts.
+Re-checking the rejected drafts of the Euro run with the new check: the false rejection with "trailed" now
+passes, while the 27 uses of "possession" and the Dzsudzsák error are still caught.
 
 What the check still misses, from this run and the demo in the README:
 
 - Before Step 9.25 the facts named only the scorers among the top shooters, and the stored France 2-1 Romania
   report said "only one goal was scored by France". With every goal in the facts, the new report says "France
   scored twice, with goals from Giroud (minute 56) and Payet (minute 88)".
-- The same report still says "Despite only 1 goal from shots" (1 is Giroud's goals, not France's) and that
-  Giroud had "a notable xG of 0.64", which is the sum of his 4 shots, not one chance.
+- The same report (stored version, `docs/preview/report.png`) still says "Despite only 1 goal from shots" (1 is
+  Giroud's goals, not France's) and that Giroud had "a notable xG of 0.64", which is the sum of his 4 shots,
+  not one chance. The evaluation run's report says Giroud "had the highest xG (0.64)", the same mix-up.
 
 These are real numbers with the wrong meaning, so the check passes them. They stay in the repository on
 purpose: they are why the export needs a person who reads the draft next to the facts.
@@ -166,7 +173,8 @@ In the final run the check stopped two real errors: "Dzsudzsák had shots with x
 Kleinheisler's), twice, so Iceland 1-1 Hungary has no stored report and is written live in the app; and
 "Brozović, who combined for 9 shots (xG 0.70)", a sum the model made up. Its two false rejections were
 "Zinchenko had two chances (0.24 and 0.23)" ("two" is not on his fact line) and "Poland's xG of 0.86 trailed
-Portugal's 1.07" ("trailed" is not one of the comparison words that split a clause).
+Portugal's 1.07" ("trailed" was not one of the comparison words that split a clause; fixed in Step 9.29). The
+"two chances" case is left: "two" counts his listed chances, and the check only knows his fact line.
 
 The model's one misattribution in the first run: "Ukraine's top chance was at minute 33", but that chance was
 Northern Ireland's. The check's ten were sentences such as "greater than Albania's (42%)", "more passes
