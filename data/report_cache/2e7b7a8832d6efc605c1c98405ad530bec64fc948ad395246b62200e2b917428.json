@@ -1,0 +1,5 @@
+{
+  "text": "Russia controlled the game with more passes (532 to Slovakia’s 268) and a higher pass share (66% vs 34%). Their shot volume was significantly greater (13 vs 9), with a better xG of 0.99 compared to Slovakia’s 0.62, showing superior chance creation. Despite only one goal, the xG gap of +0.37 reflects better overall attacking efficiency. The best chance came at minute 65 when F. Smolov had a high xG of 0.24, though no goal was scored. A. Dzyuba created the most xG among Russia’s players (0.30) with two shots, while Slovakia’s M. Hamšík had five shots and one goal. Slovakia’s V. Weiss had a goal from a low xG chance (0.14). The game showed Russia had more control and better chances, though conversion was limited. The xG data indicates that Russia created more quality opportunities, even without scoring.",
+  "model": "qwen3-4b-instruct-2507",
+  "created_at": "2026-12-09 19:53 UTC"
+}
