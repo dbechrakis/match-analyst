@@ -24,8 +24,16 @@ RETRY_TASK = (
     "Write the whole answer again. Use only numbers that appear in the facts, give each number to the team "
     "or player it belongs to in the facts, and do not use the word 'possession'. "
     "Write only about the match: do not mention the fact check, these instructions or your earlier answer. "
-    "Keep the form the task asked for: a report stays a short analysis in sentences (who controlled the game, "
+    "{form}"
+)
+# The rewrite must keep the form of the task: a report stays an analysis, an answer stays an answer to its question
+RETRY_FORM_REPORT = (
+    "Keep the form the task asked for: a short analysis in sentences (who controlled the game, "
     "how good the chances were, the key players), not a list of numbers."
+)
+RETRY_FORM_QUESTION = (
+    "Answer only the question that was asked, in one to three sentences: {question} "
+    "If the facts do not show the answer, say so and give the closest fact."
 )
 MAX_TOKENS = 400
 
@@ -48,7 +56,8 @@ def build_messages(facts_text, question=None):
 
 def retry_messages(facts_text, question, previous_text, grounding):
     """The first conversation, the rejected answer, and what the grounding check found wrong."""
-    feedback = RETRY_TASK.format(problems="; ".join(grounding.problems()))
+    form = RETRY_FORM_REPORT if question is None else RETRY_FORM_QUESTION.format(question=question)
+    feedback = RETRY_TASK.format(problems="; ".join(grounding.problems()), form=form)
     return build_messages(facts_text, question) + [
         {"role": "assistant", "content": previous_text},
         {"role": "user", "content": feedback},
