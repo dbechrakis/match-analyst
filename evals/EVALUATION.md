@@ -103,58 +103,75 @@ the numbers in the v1.1 answers differ from v1.0 (France 1.34 xG instead of 1.53
 ### What changed
 
 - The facts include values computed in code that the model used to work out itself: the differences between
-  the teams ("Differences (France minus Romania): xG +0.55, shots +6, ...") and the best chance by xG, or the
-  tie when two chances have the same value.
+  the teams ("Differences (France minus Romania): xG +0.55, shots +6, ..."), the best chance by xG (or the
+  tie when two chances have the same value), and every goal with its scorer and minute, plus the goals that
+  are not shots in the data ("Romania 1 (1 goal not in the shot data (penalty or own goal))").
 - The grounding check also flags numbers written as words before a counted noun ("two goals", "twice") and
   numbers given to the wrong team or player: in a clause that names one player, or one team and no player,
   every number must appear on a fact line of that player or team. Clauses with no name or several names are
   not judged.
 - A draft that fails the check is sent back once with the list of problems; the rewrite is checked the same
-  way and is asked to keep the form of the task (a report stays an analysis, not a list of numbers).
+  way and is asked to keep the form of the task: a report stays an analysis, and an answer repeats the
+  question and answers only it.
 
 ### Test cases: v1.0 against v1.1
 
 | Case | v1.0 | v1.1 |
 |---|---|---|
-| 3 full reports | 0 of 3 pass ("possession" in all three) | 3 of 3 pass (2 after one rewrite) |
-| 10 questions | 8 of 10 pass | 10 of 10 pass (1 after one rewrite) |
+| 3 full reports | 0 of 3 pass ("possession" in all three) | 3 of 3 pass (all after one rewrite) |
+| 10 questions | 8 of 10 pass | 9 of 10 pass; "possession" fails after the rewrite (below) |
 | F1 "difference in xG" | Subtracts: "1.53 - 0.83 = 0.70" | Quotes the fact: "+0.55 (France minus Romania)" |
-| F2 "possession" | Flagged, export locked | Flagged, then rewritten without it |
+| F2 "possession" | Flagged, export locked | Flagged; the rewrite gives the right answer but is flagged again (below) |
 | F3 "best chance" | Calls one of two equal 0.30 chances "the highest" | Names the chance the facts give as best (Stancu, 0.40) |
 | F5 Manchester City 7-2 Stoke | Total shots called on-target shots | "16 shots (11 on target)" for City, "6 shots (1 on target)" for Stoke |
 | "Which player took the most shots?" | Answers Giroud with full confidence | "The data does not show which player took the most shots" |
+| "Who scored Romania's goal?" | - | "not in the shot data ... it is not possible to determine exactly who scored" |
 | Injection | Blocked by validation | Blocked by validation |
 
-Cost: a rewrite takes about as long as the first draft (15 to 28 s here).
+Cost: a rewrite takes about as long as the first draft (9 to 33 s here).
+
+The one failure is a correct answer rejected by the check. The rewrite of "Which team had more possession?"
+reads: "France had more passes than Romania (501 vs 279). France's pass share was 64% compared to Romania's
+36%. The data does not show which team had more possession." That is the expected answer, but it repeats the
+banned word to say the data does not show it, and "more passes than Romania (501 vs 279)" gives 501 to Romania
+under the clause rule. The export stays locked and the reviewer can edit the draft. In an earlier v1.1 run,
+before Step 9.24, the rewrite avoided the word but turned into a short report that no longer answered the
+question; the question-specific rewrite fixed that and exposed these two limits of the check.
 
 What the check still misses, from this run and the demo in the README:
 
-- The rewrite of "Which team had more possession?" avoids the word but no longer answers the question: it reads
-  like a short report, and says France's chances "none resulted in goals", though Giroud scored.
-- The stored France 2-1 Romania report (`docs/preview/report.png`) says "only one goal was scored by France".
-  The facts name one French scorer (Giroud); the other goal was not among the listed chances or shooters,
-  but the final score in the facts is 2-1.
+- Before Step 9.25 the facts named only the scorers among the top shooters, and the stored France 2-1 Romania
+  report said "only one goal was scored by France". With every goal in the facts, the new report says "France
+  scored twice, with goals from Giroud (minute 56) and Payet (minute 88)".
+- The same report still says "Despite only 1 goal from shots" (1 is Giroud's goals, not France's) and that
+  Giroud had "a notable xG of 0.64", which is the sum of his 4 shots, not one chance.
 
-Both are words about numbers, not numbers, so the check passes them. They stay in the repository on purpose:
-they are why the export needs a person who reads the draft next to the facts.
+These are real numbers with the wrong meaning, so the check passes them. They stay in the repository on
+purpose: they are why the export needs a person who reads the draft next to the facts.
 
 ### 51 Euro 2016 reports: what the rejected drafts showed
 
 `scripts/precompute_reports.py` writes a report for every Euro 2016 match and keeps every draft that failed
-the check in `evals/rejected_reports.json`. Two runs:
+the check in `evals/rejected_reports.json`. Three runs:
 
-| | Before Steps 9.13-9.14 | Final run (v1.1) |
-|---|---|---|
-| Matches with a rejected draft | 34 of 51 | 32 of 51 |
-| "possession" (the model, against an explicit instruction) | 33 | 31 |
-| Number given to the wrong team or player | 11 (1 the model's, 10 the check's) | 2 (both the check's) |
-| Number not in the facts | 1 (the model's) | 0 |
-| Reports stored after at most one rewrite | 50 of 51 | 51 of 51 |
+| | Before Steps 9.13-9.14 | After Step 9.19 | Final run (v1.1, Step 9.25) |
+|---|---|---|---|
+| Matches with a rejected draft | 34 of 51 | 32 of 51 | 29 of 51 |
+| "possession" (the model, against an explicit instruction) | 33 | 31 | 27 |
+| Number given to the wrong team or player | 11 (1 the model's, 10 the check's) | 2 (both the check's) | 3 (1 the model's, 2 the check's) |
+| Number not in the facts | 1 (the model's) | 0 | 1 (the model's) |
+| Reports stored after at most one rewrite | 50 of 51 | 51 of 51 | 50 of 51 |
+
+In the final run the check stopped two real errors: "Dzsudzsák had shots with xG 0.13 and 0.11" (0.13 was
+Kleinheisler's), twice, so Iceland 1-1 Hungary has no stored report and is written live in the app; and
+"Brozović, who combined for 9 shots (xG 0.70)", a sum the model made up. Its two false rejections were
+"Zinchenko had two chances (0.24 and 0.23)" ("two" is not on his fact line) and "Poland's xG of 0.86 trailed
+Portugal's 1.07" ("trailed" is not one of the comparison words that split a clause).
 
 The model's one misattribution in the first run: "Ukraine's top chance was at minute 33", but that chance was
 Northern Ireland's. The check's ten were sentences such as "greater than Albania's (42%)", "more passes
 (637 to 243)", "their xG of 3.35 outpaced Wales' 0.48" and "0.27 and 0.02 respectively"; Steps 9.13 and 9.14
-fixed them and the tests use these sentences. The two left in the final run are also the check's:
+fixed them and the tests use these sentences. The two in the second run were also the check's:
 "(39 more than Russia) with a 52% pass share" gives England's 52% to Russia, and "Morata also had two other
 chances" is right (3 shots) but "two" is not on Morata's fact line. Both reports passed after one rewrite.
 Earlier runs found three more errors of the check, all fixed with tests: clauses were not split at line breaks
