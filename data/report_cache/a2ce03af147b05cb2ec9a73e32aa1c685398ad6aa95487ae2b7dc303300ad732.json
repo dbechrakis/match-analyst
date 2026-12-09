@@ -1,0 +1,5 @@
+{
+  "text": "Wales controlled the game with more passes (395) and a higher pass share (59% vs 41%). The chances created were similar in quality, with both teams having top chances at xG 0.09. Wales had a lower xG (0.17) compared to Northern Ireland (0.21), but the only goal came from a chance not in the shot data. Key players included S. Vokes (Wales, xG 0.09), S. Dallas (Northern Ireland, xG 0.09), K. Lafferty (Northern Ireland, xG 0.05), and N. Taylor (Wales, xG 0.04). Despite fewer shots on target, Wales’s pass share and pass volume indicate greater control. The match ended 1-0, with the goal not recorded in shot data.",
+  "model": "qwen3-4b-instruct-2507",
+  "created_at": "2026-12-09 21:59 UTC"
+}

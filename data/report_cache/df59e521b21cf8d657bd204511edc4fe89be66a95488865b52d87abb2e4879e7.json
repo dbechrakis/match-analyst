@@ -1,0 +1,5 @@
+{
+  "text": "France controlled the game, dominating in passes with 627 compared to Iceland’s 379, and holding a 24-point advantage in pass share (62% vs 38%). France also had more shots (15 vs 12) and on target (8 vs 5), indicating better attacking pressure. However, Iceland’s xG (2.35) was significantly higher than France’s (1.11), showing their chances were better quality despite scoring fewer goals. The gap in xG reflects a mismatch: France scored five goals, but only one of their shots converted (xG 1.11), while Iceland had a higher xG but only two goals. Key players included France’s A. Griezmann and O. Giroud, who created chances and scored, with Griezmann contributing one goal. Iceland’s J. Böðvarsson had the best chance (xG 0.57), and S. Ingason and A. Finnbogason also had notable opportunities. Despite France’s control, Iceland created more high-quality chances, suggesting a tactical imbalance in shot quality.",
+  "model": "qwen3-4b-instruct-2507",
+  "created_at": "2026-12-09 22:18 UTC"
+}

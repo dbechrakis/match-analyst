@@ -1,0 +1,5 @@
+{
+  "text": "Germany controlled the game, dominating in passes with 596 compared to Poland’s 246, and maintaining a strong pass share of 71% versus Poland’s 29%. This indicates superior ball movement and control. Germany also had more shots (14 vs 5) and on target opportunities (3 vs 0), with a higher xG of 1.10 compared to Poland’s 0.84, showing better quality chances. Despite the 0-0 draw, Germany’s chances were more effective, with a clear xG advantage of +0.26. The best chance came from Poland’s A. Milik at minute 45, with xG 0.41, but no goal was scored. Germany’s M. Götze and T. Kroos were the top shooters, with xG values of 0.36 and 0.23 respectively. Poland’s A. Milik had the highest xG (0.68) among players, but no goals were scored. The match remained goalless, with both teams lacking conversion from their chances. Germany’s control and better shot quality suggest a more dominant performance.",
+  "model": "qwen3-4b-instruct-2507",
+  "created_at": "2026-12-09 21:37 UTC"
+}
