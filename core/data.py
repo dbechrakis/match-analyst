@@ -53,5 +53,5 @@ def load_shots():
     shots = ev[ev["event_id"] == SHOT_EVENT_ID].dropna(subset=["x", "y"]).copy()
     shots["distance"], shots["angle"] = shot_features(shots["x"], shots["y"])
     shots["is_goal"] = shots["goal"].astype(int)
-    shots["header"] = shots["head_body"].astype(int)  # Wyscout tag 403: head or other body part
+    shots["header"] = shots["head_body"].astype(int)  # Wyscout tag 403: head or other body part (xG feature)
     return shots.reset_index(drop=True)

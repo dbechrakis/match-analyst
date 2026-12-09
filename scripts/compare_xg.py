@@ -1,9 +1,9 @@
-"""Compare the app's xG model (distance, angle) with an experimental one that also knows headers.
+"""Compare the submitted xG model (distance, angle) with the v1.1 one that also knows headers.
 
 Run inside the dev container:
     python -m scripts.compare_xg
-Same match-level split as scripts/train_xg.py. Writes artifacts/xg_comparison.json. The app's model and
-artifacts/metrics.json are not changed.
+Same match-level split as scripts/train_xg.py. Writes artifacts/xg_comparison.json; the app's model and
+artifacts/metrics.json come from scripts/train_xg.py.
 """
 import json
 from pathlib import Path
@@ -12,7 +12,7 @@ from sklearn.model_selection import GroupShuffleSplit
 
 from core.data import load_shots
 from core.metrics import evaluate
-from core.xg_model import FEATURES, FEATURES_EXTENDED, fit, predict_xg
+from core.xg_model import FEATURES, FEATURES_V1, fit, predict_xg
 
 OUT = Path("artifacts/xg_comparison.json")
 
@@ -28,7 +28,7 @@ def main():
         "header_share_test": round(float(test["header"].mean()), 4),
         "models": {},
     }
-    for name, features in (("baseline", FEATURES), ("extended", FEATURES_EXTENDED)):
+    for name, features in (("baseline", FEATURES_V1), ("extended", FEATURES)):
         model = fit(train, features)
         p = predict_xg(model, test, features)
         headers = test["header"] == 1
