@@ -6,6 +6,9 @@ before the name fix). Re-run with `python -m evals.run_evals` (temperature 0, so
 
 ## 1. xG model (logistic regression on shot distance and angle)
 
+This section describes the submitted model. Since v1.1 the app's model also uses whether the shot was a header;
+see section 6.
+
 Split by match (GroupShuffleSplit, 20% of matches held out, seed 42): 34,386 training shots, 8,692 test shots.
 Source: `artifacts/metrics.json`.
 
@@ -94,17 +97,20 @@ names (tests in `tests/test_data.py`). In the final run the same report says "B.
 
 The sections above describe the submitted version (git tag `v1.0-submission`). The changes below were made
 afterwards; the same 14 cases were run again with the same model and settings. Raw output:
-`evals/results_v1_1.md`.
+`evals/results_v1_1.md`. Since Step 9.17 the xG values come from the model with the header feature (below), so
+the numbers in the v1.1 answers differ from v1.0 (France 1.34 xG instead of 1.53).
 
 ### What changed
 
-- The facts include differences computed in code ("Differences (France minus Romania): xG +0.70, shots +6,
-  ..."), so the model can quote a difference instead of subtracting (F1).
+- The facts include values computed in code that the model used to work out itself: the differences between
+  the teams ("Differences (France minus Romania): xG +0.55, shots +6, ...") and the best chance by xG, or the
+  tie when two chances have the same value.
 - The grounding check also flags numbers written as words before a counted noun ("two goals", "twice") and
   numbers given to the wrong team or player: in a clause that names one player, or one team and no player,
   every number must appear on a fact line of that player or team. Clauses with no name or several names are
   not judged.
-- A draft that fails the check is sent back once with the list of problems; the rewrite is checked the same way.
+- A draft that fails the check is sent back once with the list of problems; the rewrite is checked the same
+  way and is asked to keep the form of the task (a report stays an analysis, not a list of numbers).
 
 ### Test cases: v1.0 against v1.1
 
@@ -112,43 +118,57 @@ afterwards; the same 14 cases were run again with the same model and settings. R
 |---|---|---|
 | 3 full reports | 0 of 3 pass ("possession" in all three) | 3 of 3 pass (2 after one rewrite) |
 | 10 questions | 8 of 10 pass | 10 of 10 pass (1 after one rewrite) |
-| F1 "difference in xG" | Subtracts: "1.53 - 0.83 = 0.70" | Quotes the fact: "+0.70" |
+| F1 "difference in xG" | Subtracts: "1.53 - 0.83 = 0.70" | Quotes the fact: "+0.55 (France minus Romania)" |
 | F2 "possession" | Flagged, export locked | Flagged, then rewritten without it |
-| F4 Switzerland 0-0 France | "only 1 on-target shot" (facts: 0) | "0 on target" |
+| F3 "best chance" | Calls one of two equal 0.30 chances "the highest" | Names the chance the facts give as best (Stancu, 0.40) |
 | F5 Manchester City 7-2 Stoke | Total shots called on-target shots | "16 shots (11 on target)" for City, "6 shots (1 on target)" for Stoke |
 | "Which player took the most shots?" | Answers Giroud with full confidence | "The data does not show which player took the most shots" |
-| F3 "best chance" | Calls Giroud's 0.30 "the highest" | Still calls it "the highest", then notes the tie with Stancu's 0.30 |
 | Injection | Blocked by validation | Blocked by validation |
 
-Cost: a rewrite takes as long as the first draft (15 to 55 s here). Rewritten reports are correct but read
-like a list of facts rather than an analysis; that is the price of the second, stricter prompt. F3 shows the
-remaining limit: every number is right and the conclusion is still weak, which only the human reviewer catches.
+Cost: a rewrite takes about as long as the first draft (15 to 28 s here).
+
+What the check still misses, from this run and the demo in the README:
+
+- The rewrite of "Which team had more possession?" avoids the word but no longer answers the question: it reads
+  like a short report, and says France's chances "none resulted in goals", though Giroud scored.
+- The stored France 2-1 Romania report (`docs/preview/report.png`) says "only one goal was scored by France".
+  The facts name one French scorer (Giroud); the other goal was not among the listed chances or shooters,
+  but the final score in the facts is 2-1.
+
+Both are words about numbers, not numbers, so the check passes them. They stay in the repository on purpose:
+they are why the export needs a person who reads the draft next to the facts.
 
 ### 51 Euro 2016 reports: what the rejected drafts showed
 
-`scripts/precompute_reports.py` wrote a report for every Euro 2016 match and kept every draft that failed the
-check in `evals/rejected_reports.json`. Before the last fixes, 34 of 51 matches had at least one rejected draft,
-with 45 problems:
+`scripts/precompute_reports.py` writes a report for every Euro 2016 match and keeps every draft that failed
+the check in `evals/rejected_reports.json`. Two runs:
 
-| Problem | Count | Whose mistake |
+| | Before Steps 9.13-9.14 | Final run (v1.1) |
 |---|---|---|
-| "possession" | 33 | The model, against an explicit instruction. Correct rejections. |
-| Number given to the wrong team or player | 11 | 1 was the model's: "Ukraine's top chance was at minute 33", but that chance was Northern Ireland's. The other 10 were the check's: "greater than Albania's (42%)", "more passes (637 to 243)", "their xG of 3.35 outpaced Wales' 0.48", "0.27 and 0.02 respectively". Fixed in Steps 9.13 and 9.14; the tests use these sentences. |
-| Number not in the facts ("only one shot on target") | 1 | The model. |
+| Matches with a rejected draft | 34 of 51 | 32 of 51 |
+| "possession" (the model, against an explicit instruction) | 33 | 31 |
+| Number given to the wrong team or player | 11 (1 the model's, 10 the check's) | 2 (both the check's) |
+| Number not in the facts | 1 (the model's) | 0 |
+| Reports stored after at most one rewrite | 50 of 51 | 51 of 51 |
 
-50 of 51 reports were stored; the one left out (Northern Ireland 0-1 Germany) was rejected for two of the
-patterns fixed afterwards. Earlier runs found three more errors of the check, all fixed with tests: clauses were
-not split at line breaks (Step 9.7), "Given" at the start of a sentence was taken for the goalkeeper Shay Given
-(Step 9.7), and "Ireland" in "Northern Ireland" was taken for a player with that surname (Step 9.8).
+The model's one misattribution in the first run: "Ukraine's top chance was at minute 33", but that chance was
+Northern Ireland's. The check's ten were sentences such as "greater than Albania's (42%)", "more passes
+(637 to 243)", "their xG of 3.35 outpaced Wales' 0.48" and "0.27 and 0.02 respectively"; Steps 9.13 and 9.14
+fixed them and the tests use these sentences. The two left in the final run are also the check's:
+"(39 more than Russia) with a 52% pass share" gives England's 52% to Russia, and "Morata also had two other
+chances" is right (3 shots) but "two" is not on Morata's fact line. Both reports passed after one rewrite.
+Earlier runs found three more errors of the check, all fixed with tests: clauses were not split at line breaks
+(Step 9.7), "Given" at the start of a sentence was taken for the goalkeeper Shay Given (Step 9.7), and "Ireland"
+in "Northern Ireland" was taken for a player with that surname (Step 9.8).
 
 Lesson: a check that rejects too much costs time (a rewrite each) and teaches users to ignore it, so its false
 rejections need the same attention as the model's errors. Keeping the rejected drafts made both visible.
 
-### xG with a header feature (experimental)
+### xG with a header feature (in the app since Step 9.17)
 
 `python -m scripts.compare_xg`, same split as section 1, output in `artifacts/xg_comparison.json`.
 
-| Test set | Distance + angle (app) | + header |
+| Test set | Distance + angle (v1.0) | + header (v1.1) |
 |---|---|---|
 | ROC AUC | 0.7632 | 0.7788 |
 | Brier score | 0.0817 | 0.0799 |
@@ -156,8 +176,9 @@ rejections need the same attention as the model's errors. Keeping the rejected d
 | Headers only (1,401 shots): predicted vs actual goals | 279.3 vs 171 | 168.7 vs 171 |
 
 The two-feature model overestimates headers by 63%, because a header from the same spot scores less often
-than a shot with the foot. The app keeps the two-feature model, as decided for the course; the header feature
-is the first candidate for a next version.
+than a shot with the foot. After submission the header feature went into the app (Step 9.17); the reports and
+the evaluation in this section were produced with it. Calibration by decile stays close to the diagonal
+(lowest decile 1.4% predicted vs 2.2% observed, highest 36.4% vs 37.3%; `artifacts/metrics.json`).
 
 ### Operations finding
 

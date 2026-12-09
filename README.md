@@ -30,8 +30,8 @@ The version submitted for grading is the git tag `v1.0-submission`; see "Changes
 |---|---|---|
 | Full reports that pass the grounding check | 0 of 3 | 3 of 3 |
 | Answers to questions that pass the grounding check | 8 of 10 | 10 of 10 |
-| Euro 2016 reports stored after the check | - | 50 of 51 |
-| xG model, test AUC (two features; with headers, experimental) | 0.763 | 0.763 (0.779) |
+| Euro 2016 reports stored after the check | - | 51 of 51 |
+| xG model, test AUC (v1.1 adds whether the shot was a header) | 0.763 | 0.779 |
 
 ## What you need
 
@@ -161,7 +161,8 @@ Container" uses `.devcontainer/devcontainer.json`. New packages go into `require
   competitions*, Scientific Data 6:236, <https://doi.org/10.1038/s41597-019-0247-7>, and Pappalardo, L. and Massucco, E.
   (2019) *Soccer match event dataset*, figshare, <https://doi.org/10.6084/m9.figshare.c.4415000.v5>.
 - Language model: Qwen3-4B-Instruct-2507 (Qwen Team), Apache 2.0, GGUF Q4_K_M, run with llama.cpp (MIT).
-- xG model: our own logistic regression on shot distance and angle.
+- xG model: our own logistic regression on shot distance, angle and whether the shot was a header (v1.0: distance
+  and angle only).
 - Source code: MIT licence (`LICENSE`). Data and models keep their own licences above. Not for betting or for
   predicting results. See `EULA.md`.
 
@@ -181,11 +182,18 @@ Container" uses `.devcontainer/devcontainer.json`. New packages go into `require
   new reports in the `report_cache` volume. Stored reports still pass through the grounding check and the
   human approval.
 - **CI**: `.github/workflows/tests.yml` runs the test suite in the dev image on every push.
-- **Experimental xG with headers**: `python -m scripts.compare_xg` trains the two-feature model and one that
-  also knows whether the shot was a header, on the same split, and writes `artifacts/xg_comparison.json`.
-  The app keeps the two-feature model.
+- **xG knows headers** (`core/xg_model.py`). The submitted model used distance and angle only and expected 279
+  goals from the 1,401 headers in the test set, where 171 were scored; with a header feature it expects 169.
+  `python -m scripts.compare_xg` compares the two on the same split (`artifacts/xg_comparison.json`);
+  `python -m scripts.train_xg` trains the app's model. The saved model carries its feature list, so code and
+  artifact cannot drift apart.
+- **Best chance stated by code**: the facts name the chance with the highest xG, or the tie when two chances
+  have the same value, so the model no longer calls one of two equal chances "the highest".
+- **Page tests** (`tests/test_app.py`): Streamlit's AppTest runs the page headless and checks that export stays
+  locked until the check passes, a name is given and the box is ticked, and that an injected question is
+  blocked before the model. They run in CI with the other tests.
 - **Differences computed in code** (`core/match_stats.py`). The facts include a line such as
-  "Differences (France minus Romania): xG +0.70, shots +6, ...", so the model quotes a difference instead of
+  "Differences (France minus Romania): xG +0.55, shots +6, ...", so the model quotes a difference instead of
   subtracting; the rewrite prompt also tells it to write only about the match.
 - **Rejected drafts are kept** (`evals/rejected_reports.json`): every draft that failed the check while the
   reports were precomputed, with the problems found. Reading them showed which rejections were the model's
