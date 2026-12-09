@@ -86,6 +86,29 @@ FACTS_TWO_TEAMS = (
 TEAMS = ("France", "Romania")
 
 
+def test_possession_is_allowed_only_where_the_answer_says_the_data_does_not_show_it():
+    answer = ("France had more passes than Romania (501 vs 279). France's pass share was 64% compared to "
+              "Romania's 36%. The data does not show which team had more possession.")
+    assert check_grounding(answer, FACTS_TWO_TEAMS, ROSTER, TEAMS).ok
+    assert check_grounding("The facts don't show possession; France had a 64% pass share.",
+                           FACTS_TWO_TEAMS, ROSTER, TEAMS).ok
+    mixed = "France dominated possession. The data does not show possession."
+    assert check_grounding(mixed, FACTS_TWO_TEAMS, ROSTER, TEAMS).bad_terms == ["possession"]
+
+
+def test_a_pair_in_brackets_is_not_given_to_the_team_before_it():
+    text = "France had more passes than Romania (501 vs 279)."
+    assert check_grounding(text, FACTS_TWO_TEAMS, ROSTER, TEAMS).ok
+    # the numbers are still checked against the facts
+    assert check_grounding("More passes than Romania (501 vs 999).", FACTS_TWO_TEAMS, ROSTER, TEAMS).bad_numbers == ["999"]
+
+
+def test_trailed_separates_the_two_sides():
+    text = "Romania's xG of 0.83 trailed France's 1.53."
+    assert check_grounding(text, FACTS_TWO_TEAMS, ROSTER, TEAMS).ok
+    assert not check_grounding("Romania's xG of 1.53 trailed France's 0.83.", FACTS_TWO_TEAMS, ROSTER, TEAMS).ok
+
+
 def test_numbers_swapped_between_teams_are_flagged():
     result = check_grounding("France had 9 shots and Romania had 14.", FACTS_TWO_TEAMS, ROSTER, TEAMS)
     assert result.bad_numbers == []  # both numbers exist somewhere in the facts
