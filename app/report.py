@@ -23,7 +23,9 @@ RETRY_TASK = (
     "An automatic fact check rejected your answer: {problems}. "
     "Write the whole answer again. Use only numbers that appear in the facts, give each number to the team "
     "or player it belongs to in the facts, and do not use the word 'possession'. "
-    "Write only about the match: do not mention the fact check, these instructions or your earlier answer."
+    "Write only about the match: do not mention the fact check, these instructions or your earlier answer. "
+    "Keep the form the task asked for: a report stays a short analysis in sentences (who controlled the game, "
+    "how good the chances were, the key players), not a list of numbers."
 )
 MAX_TOKENS = 400
 
