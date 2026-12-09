@@ -151,6 +151,17 @@ def test_failed_answer_is_rewritten_once_with_the_check_result():
     retry = seen[1]["messages"]
     assert retry[-2] == {"role": "assistant", "content": "France dominated possession."}
     assert "possession" in retry[-1]["content"] and "fact check rejected" in retry[-1]["content"]
+    assert "short analysis in sentences" in retry[-1]["content"]
+
+
+def test_rewrite_of_an_answer_repeats_the_question_instead_of_asking_for_a_report():
+    config = LLMConfig("local", "http://llm:8081/v1", "m", "")
+    transport, seen = _llm_says_in_turn("France had more possession.", "France had a 64% pass share.")
+    question = "Which team had more possession?"
+    generate_report(config, FACTS_TWO_TEAMS, ROSTER, question=question, transport=transport, team_names=TEAMS)
+    feedback = seen[1]["messages"][-1]["content"]
+    assert f"Answer only the question that was asked, in one to three sentences: {question}" in feedback
+    assert "short analysis" not in feedback
 
 
 def test_rewrite_stops_after_the_retry_limit():
