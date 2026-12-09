@@ -1,5 +1,0 @@
-{
-  "text": "Austria had 637 passes (86% accurate), pass share 72%, 20 shots (5 on target), xG 1.48. Iceland had 243 passes (75% accurate), pass share 28%, 10 shots (3 on target), xG 0.94. Austria had more passes, higher accuracy, and greater pass share. Their xG (1.48) was higher than Iceland’s (0.94), showing better chance creation. Iceland scored one goal from a chance with xG 0.22 at minute 17. J. Böðvarsson (Iceland) had 2 shots, xG 0.30, 1 goal. A. Schöpf (Austria) had 4 shots, xG 0.40, 1 goal. M. Arnautović (Austria) had 3 shots, xG 0.27, 0 goals. Despite fewer shots, Iceland converted one high-quality chance into a goal. Final score: 2-1.",
-  "model": "qwen3-4b-instruct-2507",
-  "created_at": "2026-12-08 19:09 UTC"
-}
