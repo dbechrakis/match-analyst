@@ -30,7 +30,7 @@ The version submitted for grading is the git tag `v1.0-submission`; see "Changes
 |---|---|---|
 | Full reports that pass the grounding check | 0 of 3 | 3 of 3 |
 | Answers to questions that pass the grounding check | 8 of 10 | 10 of 10 |
-| Euro 2016 reports stored after the check | - | 50 of 51 |
+| Euro 2016 reports stored after the check | - | 49 of 51 |
 | xG model, test AUC (v1.1 adds whether the shot was a header) | 0.763 | 0.779 |
 
 ## What you need
@@ -191,6 +191,8 @@ Container" uses `.devcontainer/devcontainer.json`. New packages go into `require
   have the same value, so the model no longer calls one of two equal chances "the highest".
 - **Every goal stated by code**: the facts list each goal with scorer and minute, and the goals that are not
   shots in the data (penalties, own goals), so the model no longer counts goals from the top shooters.
+- **Shooter lines give total xG and the best single chance** ("4 shots, total xG 0.64 (best single chance
+  0.27)"), so the model no longer reads a player's total as one chance.
 - **A rewrite keeps the form of the task**: a rejected answer is rewritten as an answer to the same question,
   a rejected report as an analysis.
 - **The check accepts a correct "no"**: "possession" is allowed only in a sentence that says the data does not
