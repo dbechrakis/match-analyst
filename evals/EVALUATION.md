@@ -105,7 +105,9 @@ the numbers in the v1.1 answers differ from v1.0 (France 1.34 xG instead of 1.53
 - The facts include values computed in code that the model used to work out itself: the differences between
   the teams ("Differences (France minus Romania): xG +0.55, shots +6, ..."), the best chance by xG (or the
   tie when two chances have the same value), and every goal with its scorer and minute, plus the goals that
-  are not shots in the data ("Romania 1 (1 goal not in the shot data (penalty or own goal))").
+  are not shots in the data ("Romania 1 (1 goal not in the shot data (penalty or own goal))"). Each top shooter
+  line gives the total xG and the best single chance ("O. Giroud: 4 shots, total xG 0.64 (best single chance
+  0.27), goals 1"), so a sum is not read as one chance.
 - The grounding check also flags numbers written as words before a counted noun ("two goals", "twice") and
   numbers given to the wrong team or player: in a clause that names one player, or one team and no player,
   every number must appear on a fact line of that player or team. Clauses with no name or several names are
@@ -118,7 +120,7 @@ the numbers in the v1.1 answers differ from v1.0 (France 1.34 xG instead of 1.53
 
 | Case | v1.0 | v1.1 |
 |---|---|---|
-| 3 full reports | 0 of 3 pass ("possession" in all three) | 3 of 3 pass (2 after one rewrite) |
+| 3 full reports | 0 of 3 pass ("possession" in all three) | 3 of 3 pass (1 after one rewrite) |
 | 10 questions | 8 of 10 pass | 10 of 10 pass (1 after one rewrite) |
 | F1 "difference in xG" | Subtracts: "1.53 - 0.83 = 0.70" | Quotes the fact: "+0.55 (France minus Romania)" |
 | F2 "possession" | Flagged, export locked | First answer flagged; the rewrite answers with pass share and says the data does not show possession |
@@ -149,27 +151,38 @@ What the check still misses, from this run and the demo in the README:
 - Before Step 9.25 the facts named only the scorers among the top shooters, and the stored France 2-1 Romania
   report said "only one goal was scored by France". With every goal in the facts, the new report says "France
   scored twice, with goals from Giroud (minute 56) and Payet (minute 88)".
-- The same report (stored version, `docs/preview/report.png`) still says "Despite only 1 goal from shots" (1 is
-  Giroud's goals, not France's) and that Giroud had "a notable xG of 0.64", which is the sum of his 4 shots,
-  not one chance. The evaluation run's report says Giroud "had the highest xG (0.64)", the same mix-up.
+- Before Step 9.31 the shooter line said "4 shots, xG 0.64", and the reports called Giroud's 0.64 "a notable xG"
+  and "the highest xG", though it is the sum of 4 shots. With "total xG 0.64 (best single chance 0.27)" the new
+  reports quote his single chances: "including a 0.27 xG at minute 51 and a goal at minute 56".
+- The stored report (`docs/preview/report.png`) still says "France's 2 goals came from shots with high xG".
+  Payet's goal is not among the top chances, so the facts do not show its xG.
 
-These are real numbers with the wrong meaning, so the check passes them. They stay in the repository on
-purpose: they are why the export needs a person who reads the draft next to the facts.
+Claims like the last one use no number the check could test. It stays in the repository on purpose: it is why
+the export needs a person who reads the draft next to the facts.
 
 ### 51 Euro 2016 reports: what the rejected drafts showed
 
 `scripts/precompute_reports.py` writes a report for every Euro 2016 match and keeps every draft that failed
-the check in `evals/rejected_reports.json`. Three runs:
+the check in `evals/rejected_reports.json`. Four runs:
 
-| | Before Steps 9.13-9.14 | After Step 9.19 | Final run (v1.1, Step 9.25) |
-|---|---|---|---|
-| Matches with a rejected draft | 34 of 51 | 32 of 51 | 29 of 51 |
-| "possession" (the model, against an explicit instruction) | 33 | 31 | 27 |
-| Number given to the wrong team or player | 11 (1 the model's, 10 the check's) | 2 (both the check's) | 3 (1 the model's, 2 the check's) |
-| Number not in the facts | 1 (the model's) | 0 | 1 (the model's) |
-| Reports stored after at most one rewrite | 50 of 51 | 51 of 51 | 50 of 51 |
+| | Before Steps 9.13-9.14 | After Step 9.19 | After Step 9.25 | Final run (v1.1, Step 9.31) |
+|---|---|---|---|---|
+| Matches with a rejected draft | 34 of 51 | 32 of 51 | 29 of 51 | 36 of 51 |
+| "possession" (the model, against an explicit instruction) | 33 | 31 | 27 | 33 |
+| Number given to the wrong team or player | 11 (1 the model's, 10 the check's) | 2 (both the check's) | 3 (1 the model's, 2 the check's) | 6 (all counts of chances, below) |
+| Number not in the facts | 1 (the model's) | 0 | 1 (the model's) | 2 (the model's) |
+| Reports stored after at most one rewrite | 50 of 51 | 51 of 51 | 50 of 51 | 49 of 51 |
 
-In the final run the check stopped two real errors: "Dzsudzsák had shots with xG 0.13 and 0.11" (0.13 was
+In the final run the two numbers not in the facts were the model's: "only one shot on target" for Albania and
+"combined xG of 0.64" for two Romanian players, a sum it made up. All six attribution flags were counts of
+chances written as words: "two chances rated at xG 0.22, both by A. Lallana" (right, and rejected twice, so
+England 1-1 Russia has no stored report), "Zinchenko had two chances (0.24 and 0.23)" (right), and four vaguer
+ones such as "Russia had no goals despite creating one high-quality chance" (Russia 0-3 Wales, also not
+stored). The facts list chances one per line and hold no count of them, so the check cannot tell a right count
+from a wrong one; both matches without a stored report are written live in the app. Iceland 1-1 Hungary, left
+out in the run before, was stored this time.
+
+In the run after Step 9.25 the check stopped two real errors: "Dzsudzsák had shots with xG 0.13 and 0.11" (0.13 was
 Kleinheisler's), twice, so Iceland 1-1 Hungary has no stored report and is written live in the app; and
 "Brozović, who combined for 9 shots (xG 0.70)", a sum the model made up. Its two false rejections were
 "Zinchenko had two chances (0.24 and 0.23)" ("two" is not on his fact line) and "Poland's xG of 0.86 trailed
