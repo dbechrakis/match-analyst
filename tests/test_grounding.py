@@ -103,6 +103,15 @@ def test_a_pair_in_brackets_is_not_given_to_the_team_before_it():
     assert check_grounding("More passes than Romania (501 vs 999).", FACTS_TWO_TEAMS, ROSTER, TEAMS).bad_numbers == ["999"]
 
 
+def test_a_count_of_chances_is_checked_against_the_facts_but_not_attributed():
+    # Giroud's fact lines have no 2, but the facts hold no count of chances to check it against
+    text = "Giroud had two chances rated at xG 0.30. Romania created one high-quality chance."
+    assert check_grounding(text, FACTS_TWO_TEAMS, ROSTER, TEAMS).ok
+    assert check_grounding("Giroud had 99 chances.", FACTS_TWO_TEAMS, ROSTER, TEAMS).bad_numbers == ["99"]
+    # other counted nouns are still attributed: Giroud has 4 shots, not 2
+    assert not check_grounding("Giroud had two shots.", FACTS_TWO_TEAMS, ROSTER, TEAMS).ok
+
+
 def test_trailed_separates_the_two_sides():
     text = "Romania's xG of 0.83 trailed France's 1.53."
     assert check_grounding(text, FACTS_TWO_TEAMS, ROSTER, TEAMS).ok

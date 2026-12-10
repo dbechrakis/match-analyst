@@ -50,6 +50,13 @@ CLAUSE_SPLIT = re.compile(
 BRACKET_PAIR = re.compile(
     r"\(\s*[\d.]+%?\s*(?:vs\.?|versus|to|and|-|–)\s*[\d.]+%?\s*\)", re.IGNORECASE
 )
+# "two chances rated at xG 0.22, both by Lallana": the facts list chances one per line and hold no count of
+# them, so a count of chances cannot be attributed. It is still checked against the facts like any number.
+CHANCE_COUNT = re.compile(
+    r"\b(?:\d+|" + "|".join(w for w in WORD_VALUES if w not in ("twice", "thrice")) + r")"
+    r"\s+(?:[\w-]+\s+)?chances?\b",
+    re.IGNORECASE,
+)
 SENTENCE = re.compile(r"(?<!\b[A-Z])[.!?]\s+|\s*\n\s*")
 
 
@@ -141,7 +148,10 @@ def _bad_attributions(text, facts_text, team_names, roster):
     teams, players = _fact_entities(facts_text, team_names, roster)
     bad = []
     # "Evans and Ward had xG 0.27 and 0.02 respectively": pairs by position, which a clause cannot see
-    sentences = [BRACKET_PAIR.sub("", s) for s in SENTENCE.split(text) if "respectively" not in s.lower()]
+    sentences = [
+        CHANCE_COUNT.sub("", BRACKET_PAIR.sub("", s))
+        for s in SENTENCE.split(text) if "respectively" not in s.lower()
+    ]
     for clause in (c for s in sentences for c in CLAUSE_SPLIT.split(s)):
         if not clause or not clause.strip():
             continue
