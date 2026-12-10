@@ -1,0 +1,5 @@
+{
+  "text": "Spain controlled the game, dominating in both passes and chances. They made 687 passes (89% accurate) compared to the Czech Republic’s 227 (69% accurate), with Spain’s pass share at 75%—a clear advantage in ball movement and control. Spain created significantly more high-quality chances, with an xG of 2.09 compared to the Czech Republic’s 0.52, a difference of 1.57. The best chance was Álvaro Morata’s 0.48 xG at minute 51, and the decisive moment came at minute 86 when Piqué scored from a 0.38 xG chance. Spain had 15 shots (5 on target) versus the Czech Republic’s 4 (3 on target), showing superior attacking pressure. The key players were Morata, who created multiple high-xG chances, and Piqué, who scored the only goal. Spain’s control and better shot quality led to a 1-0 victory.",
+  "model": "qwen3-4b-instruct-2507",
+  "created_at": "2026-12-09 22:46 UTC"
+}

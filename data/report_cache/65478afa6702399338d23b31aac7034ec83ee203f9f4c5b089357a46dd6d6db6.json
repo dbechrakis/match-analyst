@@ -1,0 +1,5 @@
+{
+  "text": "Germany controlled the game with more passes (644 vs 270) and a higher pass share (70% vs 30%). They had more shots (15 vs 11) and a higher xG (1.12 vs 0.89), showing better chance creation. Despite this, Germany scored 0 goals, while France scored 2. The best chance by xG was S. Mustafi’s 0.23 in the 78th minute, which missed. A. Griezmann’s 0.20 xG chance in the 71st minute resulted in a goal. France converted 1 goal from 0.56 xG, while Germany had 0 goals from 1.12 xG. Key players: S. Mustafi (best chance), J. Kimmich (4 shots, total xG 0.20), and A. Griezmann (5 shots, goal).",
+  "model": "qwen3-4b-instruct-2507",
+  "created_at": "2026-12-10 16:37 UTC"
+}

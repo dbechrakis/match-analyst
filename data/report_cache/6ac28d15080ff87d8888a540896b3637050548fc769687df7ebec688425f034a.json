@@ -1,0 +1,5 @@
+{
+  "text": "Switzerland controlled the game with more shots, passes, and pass share. They had 21 shots (6 on target) compared to Poland’s 18 (4 on target), and 602 passes versus Poland’s 463. Switzerland’s pass share was 57%, 14 points higher than Poland’s 43%. Despite this, Poland had a higher xG (1.32) than Switzerland (1.11), showing better quality chances. However, Switzerland converted one chance into a goal, with X. Shaqiri scoring in the 81st minute. Poland’s best chance came at minute 46, with K. Grosicki having xG 0.16, which missed. Switzerland’s F. Schär and B. Džemaili had low xG chances, while Poland’s A. Milik had a total xG of 0.33. The key players were Shaqiri, who scored, and Grosicki, who had the best chance. Overall, Switzerland dominated in volume and control, but Poland created slightly better chances.",
+  "model": "qwen3-4b-instruct-2507",
+  "created_at": "2026-12-10 16:21 UTC"
+}

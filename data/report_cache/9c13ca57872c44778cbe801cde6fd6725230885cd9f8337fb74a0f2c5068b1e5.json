@@ -1,0 +1,5 @@
+{
+  "text": "Italy controlled the game in terms of passes, making 323 attempts (84% accurate) compared to Republic of Ireland’s 286 (82% accurate), with Italy holding a 53% pass share. However, the Republic of Ireland created more high-quality chances, with a higher xG of 0.83 compared to Italy’s 0.29, and scored the only goal from a chance worth 0.19. Despite fewer shots, Italy’s pass volume suggests better ball control, but their chances were less effective. The Republic of Ireland’s R. Brady was the key player, scoring the goal from a chance with xG 0.19, and had a total xG of 0.21 from two shots. W. Hoolahan also had a chance worth 0.14. Italy’s S. Zaza had a chance worth 0.16, but no goal. Overall, the Republic of Ireland had better shot quality and created more scoring opportunities, despite Italy’s higher pass count. The game was decided by a single goal from a high-xG chance.",
+  "model": "qwen3-4b-instruct-2507",
+  "created_at": "2026-12-10 16:20 UTC"
+}

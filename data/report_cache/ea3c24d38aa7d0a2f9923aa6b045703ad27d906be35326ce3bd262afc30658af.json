@@ -1,0 +1,5 @@
+{
+  "text": "Slovakia had more passes (465 vs 340) and a higher pass accuracy (86% vs 83%), but Wales had a better pass share (42% vs 58%). The xG was slightly higher for Slovakia (0.75 vs 0.69), showing better chance quality. Wales scored two goals, one from a penalty not in the shot data, while Slovakia scored one. A. Ramsey created the best chance with an xG of 0.31. G. Bale had a total xG of 0.23 from three shots, and R. Mak and M. Hamšík each had xG of 0.22 and 0.19 respectively. Despite fewer shots, Wales had more on target (5 vs 3). The game saw key chances from Ramsey, Bale, and Slovakia’s midfielders, with the best chance by xG occurring in the 72nd minute.",
+  "model": "qwen3-4b-instruct-2507",
+  "created_at": "2026-12-09 22:40 UTC"
+}
