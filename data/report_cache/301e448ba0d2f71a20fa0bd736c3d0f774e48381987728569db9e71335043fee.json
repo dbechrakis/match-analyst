@@ -1,0 +1,5 @@
+{
+  "text": "Spain controlled the game with more passes (654 vs 294) and higher pass accuracy (92% vs 84%), holding a 38-point advantage in pass share (69% vs 31%). Despite this, Croatia scored two goals, while Spain scored one, indicating better finishing by Croatia. The xG data shows Spain had a higher expected goal value (1.98 vs 1.09), but only converted one goal, while Croatia’s two goals came from high-quality chances—Kalinić’s xG 0.39 (minute 44) and Perišić’s xG 0.12 (minute 86). Spain’s Álvaro Morata had the best chance (xG 0.86) and scored early, but missed a chance at 53 minutes (xG 0.36). Croatia’s N. Kalinić was the top scorer in xG with 0.41, contributing both goals. Spain’s pass volume and accuracy suggest dominance, yet Croatia’s efficiency in converting chances led to victory. The game showed Spain had better control, but Croatia created more decisive opportunities.",
+  "model": "qwen3-4b-instruct-2507",
+  "created_at": "2026-12-10 16:15 UTC"
+}

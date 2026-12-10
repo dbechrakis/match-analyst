@@ -1,0 +1,5 @@
+{
+  "text": "Germany controlled the game, dominating with 720 passes (89% accurate) compared to Northern Ireland’s 150 (73% accurate). Germany’s pass share was 83%, significantly higher than Northern Ireland’s 17%, showing clear control of the match. The quality of chances was vastly superior: Germany had 26 shots (9 on target) with an xG of 3.53, while Northern Ireland had only 2 shots (1 on target) with xG 0.19. The gap in xG was 3.34, indicating Germany created far more high-quality opportunities. The best chance was S. Khedira’s xG 0.55 in the 34th minute, followed by M. Özil and T. Müller. T. Müller was the top shooter with 6 shots and total xG 0.75, while M. Gómez scored the only goal from 5 shots and xG 0.71. Northern Ireland’s shots were minimal and low in quality, with no clear chances beyond basic attempts. Germany’s control and superior shot creation led to a 1-0 victory.",
+  "model": "qwen3-4b-instruct-2507",
+  "created_at": "2026-12-10 16:14 UTC"
+}
