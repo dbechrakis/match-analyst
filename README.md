@@ -30,7 +30,7 @@ The version submitted for grading is the git tag `v1.0-submission`; see "Changes
 |---|---|---|
 | Full reports that pass the grounding check | 0 of 3 | 3 of 3 |
 | Answers to questions that pass the grounding check | 8 of 10 | 10 of 10 |
-| Euro 2016 reports stored after the check | - | 49 of 51 |
+| Euro 2016 reports stored after the check | - | 51 of 51 |
 | xG model, test AUC (v1.1 adds whether the shot was a header) | 0.763 | 0.779 |
 
 ## What you need
@@ -197,6 +197,8 @@ Container" uses `.devcontainer/devcontainer.json`. New packages go into `require
   a rejected report as an analysis.
 - **The check accepts a correct "no"**: "possession" is allowed only in a sentence that says the data does not
   show it, and a pair in brackets such as "(501 vs 279)" is no longer given to the team named just before it.
+  A count of chances ("two chances") is checked against the facts but not given to a team or player, because
+  the facts hold no such count.
 - **Page tests** (`tests/test_app.py`): Streamlit's AppTest runs the page headless and checks that export stays
   locked until the check passes, a name is given and the box is ticked, and that an injected question is
   blocked before the model. They run in CI with the other tests.

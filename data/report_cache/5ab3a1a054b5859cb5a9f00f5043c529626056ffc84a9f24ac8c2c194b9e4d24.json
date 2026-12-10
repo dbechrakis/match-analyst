@@ -1,0 +1,5 @@
+{
+  "text": "England controlled the game, dominating in passes with 426 compared to Russia’s 387, and maintaining a higher pass share of 52% versus Russia’s 48%. Their xG of 0.96 significantly outpaced Russia’s 0.42, showing better shot quality. Despite only scoring one goal, England created more clear chances, with two high-xG moments (0.22) from A. Lallana at minutes 6 and 21. The top chance by xG was 0.22, tied between two of Lallana’s efforts. England’s shot volume was also higher—5 more shots and 2 more on target—indicating greater attacking pressure. Russia’s only goal came from V. Berezutski in the 91st minute. While xG and shot volume favored England, the final score was tied 1-1. Key players were A. Lallana, who generated the best chances, and W. Rooney, who contributed with low-xG shots. Russia’s Berezutski scored the decisive goal late, but overall, England had superior control and chance creation.",
+  "model": "qwen3-4b-instruct-2507",
+  "created_at": "2026-12-10 16:48 UTC"
+}
