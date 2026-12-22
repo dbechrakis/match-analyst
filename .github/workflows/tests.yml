@@ -17,6 +17,8 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
+      - name: Test the demo page's copy of the grounding check
+        run: node --test tests/demo.test.js
       # Same image and command as on the laptop; the container user (uid 10001) only needs to read the checkout
       - name: Build the dev image
         run: docker compose -f dev/compose.dev.yaml build dev
