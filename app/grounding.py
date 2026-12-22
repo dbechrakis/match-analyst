@@ -62,6 +62,9 @@ CHANCE_COUNT = re.compile(
 SIGNED = re.compile(r"(?<=[ (=:])(?<![\d%] )([-+−])(\d+(?:\.\d+)?)")
 # "Differences (France minus Romania): ...": the only fact line with signed numbers, seen from the first team
 DIFFERENCES = re.compile(r"^Differences \(.+ minus (.+?)\): (.*)$", re.MULTILINE)
+# "France had more passes (501 vs 279)": the first number is the named team's, whether it has more or fewer
+COMPARED_PAIR = re.compile(r"\(\s*([\d.]*\d)%?\s*(?:vs\.?|versus|to|-|–)\s*([\d.]*\d)%?\s*\)", re.IGNORECASE)
+COMPARATIVE = re.compile(r"\b(?:more|fewer|less|higher|lower|greater|better|worse)\b", re.IGNORECASE)
 SENTENCE = re.compile(r"(?<!\b[A-Z])[.!?]\s+|\s*\n\s*")
 
 
@@ -71,10 +74,11 @@ class GroundingResult:
     bad_names: list = field(default_factory=list)
     bad_terms: list = field(default_factory=list)
     bad_attributions: list = field(default_factory=list)
+    bad_teams: list = field(default_factory=list)
 
     @property
     def ok(self):
-        return not (self.bad_numbers or self.bad_names or self.bad_terms or self.bad_attributions)
+        return not (self.bad_numbers or self.bad_names or self.bad_terms or self.bad_attributions or self.bad_teams)
 
     def problems(self):
         """Short descriptions of every failure, for the user and for the retry prompt."""
@@ -87,6 +91,8 @@ class GroundingResult:
             out.append(f"terms the data cannot support: {', '.join(self.bad_terms)}")
         if self.bad_attributions:
             out.append(f"numbers given to the wrong team or player: {', '.join(self.bad_attributions)}")
+        if self.bad_teams:
+            out.append(f"players given to the wrong team: {', '.join(self.bad_teams)}")
         return out
 
 
@@ -203,10 +209,49 @@ def _bad_attributions(text, facts_text, team_names, roster):
     return bad
 
 
+def _bad_pairs(text, facts_text, team_names, roster):
+    """Pairs in brackets given the wrong way round, as in "Romania had more passes (501 vs 279)". Judged only when
+    the words right before the pair compare something and name one team and no player."""
+    teams, players = _fact_entities(facts_text, team_names, roster)
+    bad = []
+    for sentence in SENTENCE.split(text):
+        for m in COMPARED_PAIR.finditer(sentence):
+            clause = CLAUSE_SPLIT.split(sentence[:m.start()])[-1]
+            named = [t for t in teams if t in clause]
+            if len(named) != 1 or not COMPARATIVE.search(clause) or set(WORD.findall(clause)) & set(players):
+                continue
+            (first, value, decimals), (_, other, other_decimals) = _numbers(m.group(0), words=False)[:2]
+            allowed = teams[named[0]]
+            if not _is_grounded(value, decimals, allowed) and _is_grounded(other, other_decimals, allowed):
+                bad.append(f"{first} ({named[0]})")
+    return bad
+
+
+def _bad_teams(text, facts_text, team_names, roster):
+    """Players given to the other team, in the two forms that leave no doubt: "France's B. Stancu" and
+    "Stancu (France)". The facts list each player next to his team."""
+    teams, players = _fact_entities(facts_text, team_names, roster)
+    own = {p: set() for p in players}
+    for line in facts_text.splitlines():
+        if line.startswith(("- ", "Best chance")):
+            listed = [t for t in teams if t in line]
+            for player in set(WORD.findall(line)) & set(players):
+                own[player].update(listed)
+    bad = []
+    for team in sorted(teams):
+        name = re.escape(team)
+        after = re.findall(rf"\b{name}['’]s?\s+(?:[^\W\d_]\.\s*)*([^\W\d_]+)(?:[\s-]([^\W\d_]+))?", text)
+        before = re.findall(rf"([^\W\d_]+)\s+\({name}\)", text)
+        # "Spain's Álvaro Morata": the surname may follow a first name, but not an ordinary word
+        found = [w if w in own else (n if w[0].isupper() else "") for w, n in after] + before
+        bad += [f"{p} ({team})" for p in dict.fromkeys(found) if len(own.get(p, ())) == 1 and team not in own[p]]
+    return bad
+
+
 def check_grounding(text, facts_text, roster=(), team_names=()):
     """Every number (digits or a counted number word) must exist in the facts; numbers must belong to
     the team or player the sentence gives them to; no roster player may appear unless the facts name
-    them; terms the data cannot support (possession) are flagged."""
+    them, or be given to the other team; terms the data cannot support (possession) are flagged."""
     fact_values = {value for _, value, _ in _numbers(facts_text, words=False)}
     bad_numbers = [
         token for token, value, decimals in _numbers(text)
@@ -229,9 +274,11 @@ def check_grounding(text, facts_text, roster=(), team_names=()):
     ]
     # Attribution only for numbers that exist somewhere in the facts; the others are already bad_numbers.
     attributions = [
-        a for a in _bad_attributions(text, facts_text, team_names, roster)
+        a for a in dict.fromkeys(_bad_attributions(text, facts_text, team_names, roster)
+                                 + _bad_pairs(text, facts_text, team_names, roster))
         if a.split(" (")[0] not in bad_numbers
     ]
     return GroundingResult(
-        bad_numbers=bad_numbers, bad_names=bad_names, bad_terms=bad_terms, bad_attributions=attributions
+        bad_numbers=bad_numbers, bad_names=bad_names, bad_terms=bad_terms, bad_attributions=attributions,
+        bad_teams=_bad_teams(text, facts_text, team_names, roster),
     )

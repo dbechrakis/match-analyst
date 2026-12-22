@@ -22,8 +22,8 @@ The version submitted for grading is the git tag `v1.0-submission`; see "Changes
 - **Code computes, the model explains.** `core/` (pure Python, no LLM) turns Wyscout events into a compact
   facts text: score, shots, xG from our own logistic regression, passes, top chances, and the differences
   between the teams. The language model (Qwen3-4B, local, CPU only) writes the report from that text only.
-- **Every draft is checked.** The grounding check rejects numbers that are not in the facts, numbers given to
-  the wrong team or player, players who are not in the facts and terms the data cannot support. A failed
+- **Every draft is checked.** The grounding check rejects numbers that are not in the facts, numbers or players
+  given to the wrong team, players who are not in the facts and terms the data cannot support. A failed
   draft is sent back once with the list of problems.
 - **A person signs off.** Export unlocks only when the check passes, a reviewer enters a name and ticks the
   approval box; the exported file records who approved it and the facts it was checked against.
@@ -179,6 +179,15 @@ Container" uses `.devcontainer/devcontainer.json`. New packages go into `require
 - **Signs are checked** (2026-12-22). A written sign that contradicts the facts ("-0.70" for a difference of +0.70) is
   flagged, except in a sentence about the second team, whose side has the other sign. The check used to read
   the number alone. All 51 stored reports still pass. A direction given in words ("fewer shots") is not checked.
+- **Teams the wrong way round** (2026-12-22). Swapping the two team names in each of the 51 stored reports showed
+  that 10 of the swapped texts still passed. The check now also flags a player given to the other team
+  ("Belgium's Z. Ibrahimović") and a pair in brackets given the wrong way round ("Romania had more passes (501 vs
+  279)"). It catches 49 of the 51. The other two write the pair without brackets. All 51 stored reports still pass, and
+  the new rules flag none of the 38 rejected drafts in `evals/rejected_reports.json`, so no false alarm was found.
+- **A demo page** (`demo/`). It shows the stored reports with their shots and lets a visitor plant a mistake and see the
+  check react. It has no model and no server: `demo/grounding.js` is a copy of `app/grounding.py`. After a change to the
+  check, change both and run `python -m scripts.export_demo`. The tests compare the two copies on the same texts
+  (`python -m pytest tests/test_demo.py` and `node --test tests/demo.test.js`). To look at it, open `demo/index.html`.
 - **One rewrite on failure** (`app/report.py`). The failed draft and the list of problems go back to the model,
   which writes the answer again; the second text is checked the same way. Re-run the evaluation with
   `python -m evals.run_evals` (writes `evals/results_v1_1.md`; `evals/results.md` is the submitted run).

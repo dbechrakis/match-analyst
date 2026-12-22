@@ -269,3 +269,33 @@ def test_ranges_comparative_verbs_and_respectively_are_not_misattributed():
         assert check_grounding(text, FACTS_TWO_TEAMS, ROSTER, TEAMS).ok, text
     # a single side with a wrong number is still caught
     assert check_grounding("Romania had 14 shots.", FACTS_TWO_TEAMS, ROSTER, TEAMS).bad_attributions == ["14 (Romania)"]
+
+
+TWO_TEAMS = (
+    "Match: Sweden vs Belgium (European Championship, 2016-06-22), final score 0-1\n"
+    "Sweden: 9 shots (3 on target), xG 0.84, 364 passes (82% accurate), pass share 50%\n"
+    "Belgium: 20 shots (8 on target), xG 1.37, 365 passes (79% accurate), pass share 50%\n"
+    "- Sweden, Z. Ibrahimović: 5 shots, total xG 0.35 (best single chance 0.12), goals 0\n"
+    "- Belgium, R. Lukaku: 4 shots, total xG 0.49 (best single chance 0.22), goals 0"
+)
+
+
+def check_two_teams(text):
+    return check_grounding(text, TWO_TEAMS, roster_surnames(["Z. Ibrahimović", "R. Lukaku"]), ("Sweden", "Belgium"))
+
+
+def test_a_player_given_to_the_other_team_is_flagged():
+    assert check_two_teams("Belgium’s Z. Ibrahimović had 0.35 xG.").bad_teams == ["Ibrahimović (Belgium)"]
+    result = check_two_teams("The best was Romelu Lukaku (Sweden).")
+    assert not result.ok and result.problems() == ["players given to the wrong team: Lukaku (Sweden)"]
+    for text in ("Sweden's Zlatan Ibrahimović had 0.35 xG.", "Lukaku (Belgium) led.", "Belgium's answer to Ibrahimović failed.",
+                 "Sweden's plan stopped Lukaku.", "Sweden’s best Lukaku moment came late."):
+        assert check_two_teams(text).ok, text
+
+
+def test_a_pair_in_brackets_the_wrong_way_round_is_flagged():
+    assert check_two_teams("Sweden had more shots (20 vs 9).").bad_attributions == ["20 (Sweden)"]
+    assert check_two_teams("Belgium had less accurate passing (82% to 79%).").bad_attributions == ["82 (Belgium)"]
+    for text in ("Belgium had more shots (20 vs 9).", "Belgium had more shots than Sweden (20 vs 9).",
+                 "Shots favoured Belgium (9 vs 20).", "Sweden had fewer shots (9 vs 20)."):
+        assert check_two_teams(text).ok, text
