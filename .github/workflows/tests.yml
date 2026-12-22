@@ -22,5 +22,7 @@ jobs:
       # Same image and command as on the laptop; the container user (uid 10001) only needs to read the checkout
       - name: Build the dev image
         run: docker compose -f dev/compose.dev.yaml build dev
+      - name: Lint for real errors
+        run: docker compose -f dev/compose.dev.yaml run --rm dev python -m ruff check --no-cache --select E4,E7,E9,F .
       - name: Run the tests
         run: docker compose -f dev/compose.dev.yaml run --rm -e PYTHONDONTWRITEBYTECODE=1 dev python -m pytest -q -p no:cacheprovider
