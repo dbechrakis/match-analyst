@@ -43,7 +43,7 @@ Open <http://localhost:8080> once all three services are healthy. On Windows, `.
 
 - The grounding check may miss an error in a sentence that names several players. It is built to avoid rejecting correct text.
 - Built on event data, so it cannot speak about possession or off-ball movement, and the check rejects such claims.
-- Not for betting or predicting results. See [`EULA.md`](EULA.md).
+- Not for betting or predicting results.
 
 ## Context
 
