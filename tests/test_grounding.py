@@ -35,6 +35,21 @@ def test_derived_numbers_are_flagged():
     assert check_grounding("France took 8 more shots.", FACTS).bad_numbers == ["8"]
 
 
+def test_a_sign_that_contradicts_the_facts_is_flagged():
+    facts = (
+        "France: 14 shots, xG 1.53\nRomania: 8 shots, xG 0.83\n"
+        "Differences (France minus Romania): xG +0.70, shots +6, on target -2"
+    )
+    assert check_grounding("The xG difference was -0.70.", facts).bad_numbers == ["-0.70"]
+    assert check_grounding("The xG difference was \u22120.70.", facts).bad_numbers == ["-0.70"]
+    assert check_grounding("France were +2 on target.", facts).bad_numbers == ["+2"]
+    assert check_grounding("France had -14 shots.", facts).bad_numbers == ["-14"]
+    # the same difference, seen from the second team
+    assert check_grounding("Romania had an xG difference of -0.70.", facts).ok
+    for text in ("The xG difference was +0.70.", "France led by 0.70 xG.", "Shots were 14 - 8.", "- 14 shots\n-6 on target"):
+        assert check_grounding(text, facts).ok, text
+
+
 def test_player_not_in_facts_is_flagged_but_player_in_facts_is_not():
     result = check_grounding("Giroud and Griezmann combined well.", FACTS, ROSTER)
     assert result.bad_names == ["Griezmann"]
