@@ -1,5 +1,7 @@
 # AI Match Analyst
 
+[![Tests](https://github.com/dbechrakis/match-analyst/actions/workflows/tests.yml/badge.svg)](https://github.com/dbechrakis/match-analyst/actions/workflows/tests.yml)
+
 **Pick a football match and get a tactical report you can trust.** Code computes every number (shots, xG, passes). A local language model only explains them. A grounding check rejects any claim the numbers do not support, and a named person approves the report before it can be exported.
 
 ![Demo: pick Euro 2016 France 2-1 Romania, load the report, the grounding check passes, a reviewer approves, a question is answered live](docs/preview/demo.gif)
