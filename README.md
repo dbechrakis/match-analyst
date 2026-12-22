@@ -20,7 +20,7 @@ The jump came from reading every rejected draft. Some failures were the model's 
 ![Components and data flow](docs/figures/architecture.png)
 
 - **Code computes, the model explains.** `core/` turns Wyscout match events into a compact facts text with no LLM involved. The model (Qwen3-4B, local, CPU only) writes from that text alone.
-- **Every draft is checked.** The check rejects numbers that are not in the facts, numbers given to the wrong team or player, unknown players and claims the data cannot support. A failed draft gets one rewrite.
+- **Every draft is checked.** The check rejects numbers that are not in the facts, numbers given to the wrong team or player, players given to the other team, unknown players and claims the data cannot support. A failed draft gets one rewrite.
 - **A person signs off.** Export unlocks only when the check passes and a reviewer enters a name and approves. The file records who approved it and what it was checked against.
 - **Private by default.** Nothing leaves the machine unless a cloud model (Groq) is switched on.
 
@@ -41,7 +41,7 @@ Open <http://localhost:8080> once all three services are healthy. On Windows, `.
 
 ## Limits
 
-- The grounding check may miss an error in a sentence that names several players. It is built to avoid rejecting correct text.
+- The grounding check is built to avoid rejecting correct text, so some errors pass. With the two team names swapped, it catches 49 of the 51 stored reports. It may also miss an error in a sentence that names several players.
 - Built on event data, so it cannot speak about possession or off-ball movement, and the check rejects such claims.
 - Not for betting or predicting results.
 
