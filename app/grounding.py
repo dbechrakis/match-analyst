@@ -57,6 +57,11 @@ CHANCE_COUNT = re.compile(
     r"\s+(?:[\w-]+\s+)?chances?\b",
     re.IGNORECASE,
 )
+# A minus or plus the text writes itself, as in "an xG difference of -0.70". Only after a space, a bracket, "=" or ":", and not
+# after a number, so a score ("2-1"), a range ("501 - 279") and a bullet at the start of a line are not signs.
+SIGNED = re.compile(r"(?<=[ (=:])(?<![\d%] )([-+−])(\d+(?:\.\d+)?)")
+# "Differences (France minus Romania): ...": the only fact line with signed numbers, seen from the first team
+DIFFERENCES = re.compile(r"^Differences \(.+ minus (.+?)\): (.*)$", re.MULTILINE)
 SENTENCE = re.compile(r"(?<!\b[A-Z])[.!?]\s+|\s*\n\s*")
 
 
@@ -107,6 +112,33 @@ def _is_grounded(value, decimals, fact_values):
             # decimals >= 1: a rounded fact is fine (1.5 for 1.53), a whole number is not
             return True
     return False
+
+
+def _bad_signs(text, facts_text):
+    """Signed numbers whose sign contradicts the facts, such as "-0.70" when the difference is +0.70.
+
+    The facts give each difference from the first team's side. A sentence that names the second team may state it
+    from that side, with the other sign, so there both signs pass. Directions in words ("fewer") are not checked."""
+    lines = DIFFERENCES.search(facts_text)
+    second, listed = (lines.group(1), lines.group(2)) if lines else ("", "")
+    differences = [float(sign + number) for sign, number in re.findall(r"([-+])(\d+(?:\.\d+)?)", listed)]
+    unsigned = {value for _, value, _ in _numbers(facts_text.replace(listed, "") if listed else facts_text, words=False)}
+    bad = []
+    for sentence in SENTENCE.split(text):
+        for sign, number in SIGNED.findall(sentence or ""):
+            token = ("+" if sign == "+" else "-") + number
+            decimals = len(number.split(".")[1]) if "." in number else 0
+            value = abs(float(number))
+            wanted = [abs(d) for d in differences if (d > 0) == (sign == "+")]
+            other = [abs(d) for d in differences if (d < 0) == (sign == "+")]
+            if value == 0 or _is_grounded(value, decimals, wanted):
+                continue
+            if _is_grounded(value, decimals, other):
+                if not (second and second in sentence):
+                    bad.append(token)
+            elif sign != "+" and _is_grounded(value, decimals, unsigned):
+                bad.append(token)  # shots, passes and xG are never negative
+    return bad
 
 
 def surname(short_name):
@@ -180,6 +212,7 @@ def check_grounding(text, facts_text, roster=(), team_names=()):
         token for token, value, decimals in _numbers(text)
         if not _is_grounded(value, decimals, fact_values)
     ]
+    bad_numbers += [token for token in _bad_signs(text, facts_text) if token not in bad_numbers]
     text_words = set(WORD.findall(text))
     starts = SENTENCE_START.findall(text)
     for word in COMMON_WORD_SURNAMES & set(starts):
