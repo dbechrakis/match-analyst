@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Match Analyst: try to fool the check</title>
+<meta name="description" content="Tactical reports for the 51 matches of Euro 2016, written by a local language model. Change a number or a name and see whether the check catches it.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Can you slip a wrong number past the check?">
+<meta property="og:description" content="51 match reports written by a local language model, and the check that compares each number and name with the match data.">
+<meta property="og:url" content="https://dbechrakis.github.io/match-analyst/">
+<meta property="og:image" content="https://dbechrakis.github.io/match-analyst/preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>AI Match Analyst</h1>
+  <p class="lead">A local language model wrote these reports from numbers that code had computed. Before a report is shown, a check compares each number and player name with the match data. Change the text below and see what it catches.</p>
+  <label class="pick">Match, Euro 2016
+    <select id="match"></select>
+  </label>
+</header>
+<main>
+  <section aria-labelledby="score">
+    <h2 id="score"></h2>
+    <p class="small" id="date"></p>
+    <div class="legend" id="legend"></div>
+    <div class="charts">
+      <figure><figcaption>Shots. A bigger circle is a better chance (xG), a solid one with a dark ring is a goal.</figcaption><div id="map"></div></figure>
+      <figure><figcaption>Expected goals (xG) added up over the match. Rings are goals.</figcaption><div id="timeline"></div></figure>
+    </div>
+    <p class="small" id="missing"></p>
+    <details><summary>All shots as a table</summary><div class="scroll"><table id="shots"></table></div></details>
+  </section>
+
+  <section aria-labelledby="report-title">
+    <h2 id="report-title">The report</h2>
+    <p class="small">Edit it, or press a button to plant a mistake. The check runs again on every change, in your browser.</p>
+    <div class="buttons" id="buttons">
+      <button type="button" data-edit="number">Change a number</button>
+      <button type="button" data-edit="swap">Swap the teams</button>
+      <button type="button" data-edit="player">Add a player who was not there</button>
+      <button type="button" data-edit="possession">Claim more possession</button>
+      <button type="button" data-edit="reset" class="quiet">Restore the report</button>
+    </div>
+    <textarea id="report" rows="9" aria-label="Report text" spellcheck="false"></textarea>
+    <div id="verdict" role="status"></div>
+    <details><summary>The facts the model was given</summary><pre id="facts"></pre></details>
+  </section>
+
+  <section aria-labelledby="limits">
+    <h2 id="limits">What the check cannot do</h2>
+    <ul>
+      <li>It compares numbers, names and a few claims with the data. It does not judge opinions such as “deserved to win”.</li>
+      <li>It is built to avoid rejecting correct text, so it lets some mistakes through. Swapping the teams is caught in 49 of the 51 reports. Try it on Poland against Northern Ireland to see one that slips past.</li>
+      <li>In a sentence that names several players it may miss a number given to the wrong one.</li>
+      <li>That is why the app also asks a named person to approve each report before it can be exported.</li>
+    </ul>
+    <p>The full app also writes new reports and answers questions, with a model that runs on your own computer. This page has no model behind it. <a href="https://github.com/dbechrakis/match-analyst">Code, evaluation and setup on GitHub</a>.</p>
+  </section>
+</main>
+<footer>
+  <p>Data: Wyscout match events, Pappalardo et al. (2019), <em>Scientific Data</em> 6:236, CC BY 4.0. xG comes from this project's own model. Penalties and own goals are not in the shot data. Reports by <span id="model"></span>.</p>
+</footer>
+<div id="tip" hidden></div>
+<script src="data.js"></script>
+<script src="grounding.js"></script>
+<script src="edits.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
