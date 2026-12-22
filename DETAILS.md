@@ -175,6 +175,9 @@ Container" uses `.devcontainer/devcontainer.json`. New packages go into `require
   team or player: in a clause that names one player (or one team), every number must be on a fact line of that
   player or team. Clauses with no name or several names are not judged, so the check may miss an error but
   should not reject correct text.
+- **Signs are checked** (2026-12-22). A written sign that contradicts the facts ("-0.70" for a difference of +0.70) is
+  flagged, except in a sentence about the second team, whose side has the other sign. The check used to read
+  the number alone. All 51 stored reports still pass. A direction given in words ("fewer shots") is not checked.
 - **One rewrite on failure** (`app/report.py`). The failed draft and the list of problems go back to the model,
   which writes the answer again; the second text is checked the same way. Re-run the evaluation with
   `python -m evals.run_evals` (writes `evals/results_v1_1.md`; `evals/results.md` is the submitted run).
