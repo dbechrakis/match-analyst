@@ -134,7 +134,6 @@ sent to Groq. The local model container still starts but is not used. Never comm
 | `scripts/fetch_model.ps1` | Downloads the model and checks its SHA-256. No model binary is shipped in the zip. |
 | `app/`, `core/` | Application code (`core/` has no LLM dependency). |
 | `artifacts/`, `data/processed/` | Trained xG model and the processed match data (Parquet). |
-| `EULA.md` | Draft end user licence agreement for legal review. |
 
 `Development.zip` holds `source-code.zip` (the whole repository: `dev/`, `.devcontainer/`, `tests/`, `evals/`,
 `scripts/`, `security/` and the application code), loose copies of the development files (`compose.dev.yaml`,
@@ -166,10 +165,12 @@ Container" uses `.devcontainer/devcontainer.json`. New packages go into `require
 - xG model: our own logistic regression on shot distance, angle and whether the shot was a header (v1.0: distance
   and angle only).
 - Source code: MIT licence (`LICENSE`). Data and models keep their own licences above. Not for betting or for
-  predicting results. See `EULA.md`.
+  predicting results.
 
 ## Changes after submission (v1.1)
 
+- **The draft EULA is gone.** It was an unfinished template written for the course. The code is under the MIT licence and
+  the data and models keep their own (above). The submitted slides and report still mention it.
 - **Stricter grounding check** (`app/grounding.py`). Besides numbers that are not in the facts, it now flags
   numbers written as words before a counted noun ("two goals", "scored twice"), and numbers given to the wrong
   team or player: in a clause that names one player (or one team), every number must be on a fact line of that

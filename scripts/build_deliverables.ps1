@@ -32,14 +32,14 @@ if ($LASTEXITCODE -ne 0) { throw 'tar failed (Development)' }
 Copy-Item "$stage\source-code.zip" "$dist\_source-code-check.zip"
 Remove-Item $stage -Recurse -Force
 
-# Production.zip: what Dockerfile.prod and compose.prod.yaml need, plus README and EULA.
-$prod = @('README.md', 'EULA.md', 'deploy', 'app', 'core', 'artifacts', 'data/processed', '.streamlit',
+# Production.zip: what Dockerfile.prod and compose.prod.yaml need, plus the README.
+$prod = @('README.md', 'LICENSE', 'deploy', 'app', 'core', 'artifacts', 'data/processed', '.streamlit',
           'requirements.txt', 'scripts/fetch_model.ps1', '.dockerignore', '.gitattributes')
 git archive --format=zip -o "$dist\Production.zip" HEAD @prod
 if ($LASTEXITCODE -ne 0) { throw 'git archive failed (Production)' }
 
 # Loose deliverables, if they exist yet.
-foreach ($pair in @(@('EULA.md', 'EULA.md'), @('docs\Report.pdf', 'Report.pdf'),
+foreach ($pair in @(@('docs\Report.pdf', 'Report.pdf'),
                     @('docs\Presentation.pdf', 'Presentation.pdf'), @('docs\Demo.mp4', 'Demo.mp4'))) {
     if (Test-Path $pair[0]) { Copy-Item $pair[0] (Join-Path $dist $pair[1]) }
     else { Write-Host "missing (not built yet): $($pair[0])" -ForegroundColor Yellow }
@@ -75,7 +75,7 @@ $sub = Join-Path $dist 'submission'
 New-Item -ItemType Directory -Path $sub | Out-Null
 Copy-Item "$dist\Report.pdf" "$sub\Bechrakis_Final_Project_Report.pdf"
 Copy-Item "$dist\Presentation.pdf" "$sub\Bechrakis_Final_Project_Presentation.pdf"
-$codeFiles = @('Development.zip', 'Production.zip', 'EULA.md', 'Demo.mp4') | Where-Object { Test-Path (Join-Path $dist $_) }
+$codeFiles = @('Development.zip', 'Production.zip', 'Demo.mp4') | Where-Object { Test-Path (Join-Path $dist $_) }
 tar -a -c -f "$sub\Bechrakis_Final_Project_Code.zip" -C $dist @codeFiles
 if ($LASTEXITCODE -ne 0) { throw 'tar failed (Code)' }
 Get-ChildItem $dist, $sub -File | Select-Object Name, @{n = 'MB'; e = { [math]::Round($_.Length / 1MB, 1) } }
