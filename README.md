@@ -4,6 +4,8 @@
 
 **Pick a football match and get a tactical report you can trust.** Code computes every number (shots, xG, passes). A local language model only explains them. A grounding check rejects any claim the numbers do not support, and a named person approves the report before it can be exported.
 
+**[Try the check in your browser](https://dbechrakis.github.io/match-analyst/)**: open one of the 51 reports, change a number or a name, and see whether it is caught.
+
 ![Demo: pick Euro 2016 France 2-1 Romania, load the report, the grounding check passes, a reviewer approves, a question is answered live](docs/preview/demo.gif)
 
 ## Results
